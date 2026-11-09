@@ -1,0 +1,5 @@
+# Windows/Mac 혼용 시 줄바꿈(CRLF/LF) 차이로 diff 가 전부 바뀌는 것 방지
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.jpg binary

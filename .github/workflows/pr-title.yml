@@ -1,0 +1,30 @@
+name: PR 제목 검사
+
+# Squash merge 시 PR 제목이 main 의 커밋 메시지가 되므로 규칙을 검사한다
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  lint-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            refactor
+            style
+            db
+            docs
+            test
+            chore
+          requireScope: false
+          subjectPattern: ^(?![A-Z]).+$
+          subjectPatternError: 설명은 대문자로 시작하지 않게 써 주세요 (한국어 권장).
