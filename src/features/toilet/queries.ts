@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, between, count, eq, gte, inArray, type SQL } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, gte, inArray, ne, type SQL } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { notFound } from "@/lib/errors";
 import {
   buildings,
   reports,
@@ -17,6 +18,7 @@ import { recomputeSignals } from "../report/queries";
 import { OPEN_REPORT_STATUSES } from "../report/rules";
 import { needsSignalRefresh } from "../report/signal";
 import { toToiletDetail, type ToiletDetail } from "./detail";
+import { assertReviewable } from "./registration";
 import type { Bounds } from "./schemas";
 import { averageRating, effectiveSupplyStatus } from "./supplies";
 
@@ -230,5 +232,151 @@ export async function saveSupplyCheck(
       })
       .where(eq(toilets.id, toiletId));
     await tx.insert(supplyChecks).values({ toiletId, userId, createdAt: now });
+  });
+}
+
+/** 같은 건물·층·성별에 노출 중(또는 검수 중)인 화장실 ID */
+export async function findToiletAtLocation(
+  buildingId: number,
+  floor: string,
+  gender: ToiletGender,
+  statuses: ("ACTIVE" | "PENDING")[],
+  excludeId?: number,
+): Promise<number | null> {
+  const [row] = await getDb()
+    .select({ id: toilets.id })
+    .from(toilets)
+    .where(
+      and(
+        eq(toilets.buildingId, buildingId),
+        eq(toilets.floor, floor),
+        eq(toilets.gender, gender),
+        inArray(toilets.status, statuses),
+        excludeId ? ne(toilets.id, excludeId) : undefined,
+      ),
+    )
+    .limit(1);
+  return row?.id ?? null;
+}
+
+export async function countPendingRequestsByUser(userId: number) {
+  const [row] = await getDb()
+    .select({ n: count() })
+    .from(toilets)
+    .where(and(eq(toilets.createdBy, userId), eq(toilets.status, "PENDING")));
+  return row.n;
+}
+
+export async function insertToiletRequest(values: {
+  name: string;
+  buildingId: number;
+  floor: string;
+  gender: ToiletGender;
+  latitude: number;
+  longitude: number;
+  locationNote: string | null;
+  hasBidet: boolean;
+  stallCount: number | null;
+  createdBy: number;
+}) {
+  const [result] = await getDb()
+    .insert(toilets)
+    .values({ ...values, source: "USER", status: "PENDING" });
+  return result.insertId;
+}
+
+const requestColumns = {
+  id: toilets.id,
+  buildingName: buildings.name,
+  floor: toilets.floor,
+  gender: toilets.gender,
+  status: toilets.status,
+  rejectReason: toilets.rejectReason,
+  createdAt: toilets.createdAt,
+};
+
+/** 내 등록 요청 (최신순) */
+export async function listToiletRequestsByUser(userId: number) {
+  return getDb()
+    .select(requestColumns)
+    .from(toilets)
+    .leftJoin(buildings, eq(buildings.id, toilets.buildingId))
+    .where(and(eq(toilets.createdBy, userId), eq(toilets.source, "USER")))
+    .orderBy(desc(toilets.id))
+    .limit(50);
+}
+
+/** 관리자 검수 목록 (오래된 순) */
+export async function listToiletsByStatus(status: (typeof toilets.status)["_"]["data"]) {
+  return getDb()
+    .select({
+      ...requestColumns,
+      latitude: toilets.latitude,
+      longitude: toilets.longitude,
+      locationNote: toilets.locationNote,
+      hasBidet: toilets.hasBidet,
+      stallCount: toilets.stallCount,
+    })
+    .from(toilets)
+    .leftJoin(buildings, eq(buildings.id, toilets.buildingId))
+    .where(and(eq(toilets.status, status), eq(toilets.source, "USER")))
+    .orderBy(asc(toilets.id))
+    .limit(100);
+}
+
+/** 관리자 승인/반려. 잠금 후 상태·중복을 다시 확인한다 */
+export async function applyToiletReview(
+  toiletId: number,
+  decision: { decision: "APPROVE" } | { decision: "REJECT"; reason: string },
+  now: Date,
+) {
+  await getDb().transaction(async (tx) => {
+    const [toilet] = await tx
+      .select({
+        status: toilets.status,
+        buildingId: toilets.buildingId,
+        floor: toilets.floor,
+        gender: toilets.gender,
+      })
+      .from(toilets)
+      .where(eq(toilets.id, toiletId))
+      .limit(1)
+      .for("update");
+    if (!toilet) throw notFound("화장실을 찾을 수 없습니다.");
+
+    let duplicateId: number | null = null;
+    if (decision.decision === "APPROVE" && toilet.buildingId && toilet.floor && toilet.gender) {
+      const [dup] = await tx
+        .select({ id: toilets.id })
+        .from(toilets)
+        .where(
+          and(
+            eq(toilets.buildingId, toilet.buildingId),
+            eq(toilets.floor, toilet.floor),
+            eq(toilets.gender, toilet.gender),
+            eq(toilets.status, "ACTIVE"),
+            ne(toilets.id, toiletId),
+          ),
+        )
+        .limit(1);
+      duplicateId = dup?.id ?? null;
+    }
+    assertReviewable(toilet.status, decision.decision, duplicateId);
+
+    await tx
+      .update(toilets)
+      .set(
+        decision.decision === "APPROVE"
+          ? {
+              status: "ACTIVE",
+              signalLevel: "GREEN",
+              signalUpdatedAt: now,
+              paperStatus: "UNKNOWN",
+              soapStatus: "UNKNOWN",
+              rejectReason: null,
+            }
+          : { status: "CLOSED", rejectReason: decision.reason },
+      )
+      .where(eq(toilets.id, toiletId));
   });
 }

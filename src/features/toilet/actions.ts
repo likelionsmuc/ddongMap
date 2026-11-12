@@ -1,9 +1,11 @@
 "use server";
 
-import { requireUser } from "@/features/auth/session";
+import { requireAdmin, requireUser } from "@/features/auth/session";
+import { findBuildingById } from "@/features/map/queries";
 import { addResolveVote, findOpenReportIds, recomputeSignals } from "@/features/report/queries";
 import { SUPPLY_REPORT_TYPES } from "@/features/report/rules";
 import { runAction, type ActionResult } from "@/lib/action";
+import { assertCleanContent } from "@/lib/contentFilter";
 import { AppError, badRequest, notFound } from "@/lib/errors";
 import { assertUnderLimit, RATE_LIMITS, windowStart } from "@/lib/rateLimit";
 
@@ -11,12 +13,24 @@ import type { ReportType } from "@/db/schema";
 
 import type { Supplies } from "./detail";
 import {
+  applyToiletReview,
+  countPendingRequestsByUser,
   countSupplyChecksSince,
   findActiveToiletBasic,
+  findToiletAtLocation,
   findToiletDetail,
+  insertToiletRequest,
   saveSupplyCheck,
 } from "./queries";
-import { confirmSuppliesSchema, type ConfirmSuppliesInput } from "./schemas";
+import { assertNoDuplicateToilet, assertRequestLocation, toiletName } from "./registration";
+import {
+  confirmSuppliesSchema,
+  requestToiletSchema,
+  reviewToiletRequestSchema,
+  type ConfirmSuppliesInput,
+  type RequestToiletInput,
+  type ReviewToiletRequestInput,
+} from "./schemas";
 
 /**
  * "지금 확인했어요" (API 명세서 5-2).
@@ -60,5 +74,50 @@ export async function confirmSupplies(
     const detail = await findToiletDetail(toiletId, now);
     if (!detail) throw notFound("화장실을 찾을 수 없습니다.");
     return detail.supplies;
+  });
+}
+
+/** 화장실 등록 요청 (API 명세서 6-1). 관리자 승인 전까지 지도에 보이지 않는다 */
+export async function requestToilet(
+  input: RequestToiletInput,
+): Promise<ActionResult<{ id: number; status: "PENDING" }>> {
+  return runAction(requestToiletSchema, input, async (data) => {
+    const user = await requireUser();
+    const building = await findBuildingById(data.buildingId);
+    if (!building) throw notFound("건물을 찾을 수 없습니다.");
+    assertRequestLocation(building, data);
+    assertCleanContent(data.locationNote);
+    assertNoDuplicateToilet(
+      await findToiletAtLocation(data.buildingId, data.floor, data.gender, ["ACTIVE", "PENDING"]),
+    );
+    assertUnderLimit(await countPendingRequestsByUser(user.id), RATE_LIMITS.pendingToiletRequests);
+
+    const id = await insertToiletRequest({
+      name: toiletName(building.name, data.floor, data.gender),
+      buildingId: data.buildingId,
+      floor: data.floor,
+      gender: data.gender,
+      latitude: data.latitude,
+      longitude: data.longitude,
+      locationNote: data.locationNote,
+      hasBidet: data.hasBidet,
+      stallCount: data.stallCount ?? null,
+      createdBy: user.id,
+    });
+    return { id, status: "PENDING" as const };
+  });
+}
+
+/** 관리자 승인/반려 (API 명세서 6-4) */
+export async function reviewToiletRequest(
+  input: ReviewToiletRequestInput,
+): Promise<ActionResult<{ id: number; status: "ACTIVE" | "CLOSED" }>> {
+  return runAction(reviewToiletRequestSchema, input, async (data) => {
+    await requireAdmin();
+    await applyToiletReview(data.toiletId, data, new Date());
+    return {
+      id: data.toiletId,
+      status: data.decision === "APPROVE" ? ("ACTIVE" as const) : ("CLOSED" as const),
+    };
   });
 }

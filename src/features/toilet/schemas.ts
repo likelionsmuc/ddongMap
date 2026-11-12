@@ -1,7 +1,14 @@
 import { z } from "zod";
 
-import { TOILET_GENDERS } from "@/db/schema";
-import { idSchema, latitudeSchema, longitudeSchema } from "@/lib/validation";
+import { TOILET_GENDERS, TOILET_STATUSES } from "@/db/schema";
+import {
+  floorSchema,
+  idSchema,
+  latitudeSchema,
+  longitudeSchema,
+  optionalText,
+  trimmedText,
+} from "@/lib/validation";
 
 /** 캠퍼스 앱이라 넓은 영역 조회는 필요 없고 DB 부하만 커진다 */
 export const MAX_BOUNDS_SPAN_DEG = 0.5;
@@ -48,3 +55,25 @@ export const confirmSuppliesSchema = z
     message: "확인한 항목을 하나 이상 골라 주세요.",
   });
 export type ConfirmSuppliesInput = z.input<typeof confirmSuppliesSchema>;
+
+export const requestToiletSchema = z.object({
+  buildingId: idSchema,
+  floor: floorSchema,
+  gender: z.enum(TOILET_GENDERS),
+  latitude: latitudeSchema,
+  longitude: longitudeSchema,
+  locationNote: optionalText(100),
+  hasBidet: z.boolean().default(false),
+  stallCount: z.number().int().min(1).max(30).optional(),
+});
+export type RequestToiletInput = z.input<typeof requestToiletSchema>;
+
+export const reviewToiletRequestSchema = z.discriminatedUnion("decision", [
+  z.object({ toiletId: idSchema, decision: z.literal("APPROVE") }),
+  z.object({ toiletId: idSchema, decision: z.literal("REJECT"), reason: trimmedText(1, 200) }),
+]);
+export type ReviewToiletRequestInput = z.input<typeof reviewToiletRequestSchema>;
+
+export const adminToiletListSchema = z.object({
+  status: z.enum(TOILET_STATUSES).default("PENDING"),
+});
