@@ -38,17 +38,20 @@ export const authEnvSchema = z.object({
 
 export type AuthEnv = z.infer<typeof authEnvSchema>;
 
-/** 설정이 없거나 잘못됐으면 null (호출한 쪽에서 503 처리) */
+let authCached: AuthEnv | null | undefined;
+
+/** 설정이 없거나 잘못됐으면 null (호출한 쪽에서 503 처리). 경고는 한 번만 남긴다. */
 export function getAuthEnv(): AuthEnv | null {
+  if (authCached !== undefined) return authCached;
   const parsed = authEnvSchema.safeParse(process.env);
   if (!parsed.success) {
-    console.error(
-      "[env] 로그인 환경변수가 없거나 잘못되었습니다:",
+    console.warn(
+      "[env] 로그인 환경변수가 없거나 잘못되었습니다 (로그인 기능 꺼짐):",
       parsed.error.issues.map((i) => i.path.join(".")).join(", "),
     );
-    return null;
   }
-  return parsed.data;
+  authCached = parsed.success ? parsed.data : null;
+  return authCached;
 }
 
 /**
