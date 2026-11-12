@@ -19,6 +19,47 @@ export const serverEnvSchema = z.object({
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
+/**
+ * 로그인(카카오 + 세션) 환경변수. DB 와 따로 검증해서, 로그인 설정이 없어도 지도 조회는 동작하게 한다.
+ */
+export const authEnvSchema = z.object({
+  /** 세션 쿠키 서명 키. `openssl rand -base64 32` 로 생성 */
+  SESSION_SECRET: z.string().min(32),
+  /** 카카오 디벨로퍼스 → 앱 키 → REST API 키 */
+  KAKAO_REST_API_KEY: z.string().min(1),
+  /** 카카오 로그인 → 보안 → Client Secret (사용 설정한 경우만) */
+  KAKAO_CLIENT_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  /** 카카오 로그인 Redirect URI. 예: http://localhost:3000/api/auth/kakao/callback */
+  KAKAO_REDIRECT_URI: z.url(),
+});
+
+export type AuthEnv = z.infer<typeof authEnvSchema>;
+
+/** 설정이 없거나 잘못됐으면 null (호출한 쪽에서 503 처리) */
+export function getAuthEnv(): AuthEnv | null {
+  const parsed = authEnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    console.error(
+      "[env] 로그인 환경변수가 없거나 잘못되었습니다:",
+      parsed.error.issues.map((i) => i.path.join(".")).join(", "),
+    );
+    return null;
+  }
+  return parsed.data;
+}
+
+/**
+ * 브라우저에 노출되는 값 (NEXT_PUBLIC_). 비밀 값은 절대 여기 두지 않는다.
+ * Next.js 가 빌드 때 문자열로 치환하므로 process.env.NEXT_PUBLIC_* 를 직접 적어야 한다.
+ */
+export const publicEnv = {
+  /** 카카오맵 JavaScript 키 — 카카오 디벨로퍼스에서 허용 도메인을 등록해 다른 사이트에서 못 쓰게 막는다 */
+  kakaoMapKey: process.env.NEXT_PUBLIC_KAKAO_MAP_KEY ?? "",
+};
+
 let cached: ServerEnv | undefined;
 
 /** 처음 호출될 때 검증한다 (빌드 시점에는 DB 환경변수가 없어도 되도록 지연 평가). */

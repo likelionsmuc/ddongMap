@@ -54,7 +54,7 @@ src/
 drizzle/                  # 생성된 마이그레이션 SQL (직접 수정 금지)
 ```
 
-기능(`features/`) 이름: `map`, `toilet`, `review`, `bookmark`, `auth` — 커밋 범위(scope)와 같다.
+기능(`features/`) 이름: `map`, `toilet`, `review`, `community`, `report`, `bookmark`, `auth` — 커밋 범위(scope)와 같다.
 `db/schema.sql`은 Next.js 전환 전에 만든 초기 스키마 자료다. 지금 기준은 `src/db/schema.ts` 이며, 이 파일은 참고만 하고 수정하지 않는다.
 
 ## 코드 규칙
@@ -137,7 +137,7 @@ drizzle/                  # 생성된 마이그레이션 SQL (직접 수정 금�
 | `test`     | 테스트                                      |
 | `chore`    | 설정, 패키지, 빌드                          |
 
-- 범위: `map`, `toilet`, `review`, `bookmark`, `auth`, `common` (생략 가능)
+- 범위: `map`, `toilet`, `review`, `community`, `report`, `bookmark`, `auth`, `common` (생략 가능)
 - 타입은 영어, 설명은 한국어, 마침표 없이, 50자 안팎
 - 예: `feat(review): 리뷰 작성 API 및 폼 추가`, `db(review): review_tags 테이블 추가`
 - Squash merge 이므로 **PR 제목이 최종 커밋 메시지**가 된다. PR 제목은 반드시 규칙대로 (CI 가 검사).

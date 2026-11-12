@@ -22,7 +22,7 @@
 #   chore    설정, 패키지, 빌드
 #
 # 범위 (기능 단위)
-#   map, toilet, review, bookmark, auth, common
+#   map, toilet, review, community, report, bookmark, auth, common
 #
 # 예시
 #   feat(review): 리뷰 작성 API 및 폼 추가
