@@ -1,10 +1,12 @@
 import "server-only";
 
-import { and, between, eq, type SQL } from "drizzle-orm";
+import { and, between, count, eq, gte, inArray, type SQL } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import {
   buildings,
+  reports,
+  supplyChecks,
   toilets,
   type SignalLevel,
   type SupplyStatus,
@@ -12,7 +14,9 @@ import {
 } from "@/db/schema";
 
 import { recomputeSignals } from "../report/queries";
+import { OPEN_REPORT_STATUSES } from "../report/rules";
 import { needsSignalRefresh } from "../report/signal";
+import { toToiletDetail, type ToiletDetail } from "./detail";
 import type { Bounds } from "./schemas";
 import { averageRating, effectiveSupplyStatus } from "./supplies";
 
@@ -133,4 +137,98 @@ export async function findActiveToiletBasic(
     .where(and(eq(toilets.id, id), eq(toilets.status, "ACTIVE")))
     .limit(1);
   return row ?? null;
+}
+
+const detailColumns = {
+  id: toilets.id,
+  buildingId: toilets.buildingId,
+  buildingName: buildings.name,
+  floor: toilets.floor,
+  gender: toilets.gender,
+  locationNote: toilets.locationNote,
+  latitude: toilets.latitude,
+  longitude: toilets.longitude,
+  signalLevel: toilets.signalLevel,
+  signalUpdatedAt: toilets.signalUpdatedAt,
+  paperStatus: toilets.paperStatus,
+  paperCheckedAt: toilets.paperCheckedAt,
+  soapStatus: toilets.soapStatus,
+  soapCheckedAt: toilets.soapCheckedAt,
+  hasBidet: toilets.hasBidet,
+  bidetWorking: toilets.bidetWorking,
+  bidetCheckedAt: toilets.bidetCheckedAt,
+  ratingSum: toilets.ratingSum,
+  reviewCount: toilets.reviewCount,
+  stallCount: toilets.stallCount,
+  isSingleRoom: toilets.isSingleRoom,
+  partitionNote: toilets.partitionNote,
+  nearElevator: toilets.nearElevator,
+};
+
+/** 노출 중인 화장실 상세. 신호등이 오래됐으면 다시 계산해서 돌려준다 */
+export async function findToiletDetail(id: number, now = new Date()): Promise<ToiletDetail | null> {
+  const db = getDb();
+  const [row] = await db
+    .select(detailColumns)
+    .from(toilets)
+    .leftJoin(buildings, eq(buildings.id, toilets.buildingId))
+    .where(and(eq(toilets.id, id), eq(toilets.status, "ACTIVE")))
+    .limit(1);
+  if (!row) return null;
+
+  let level = row.signalLevel;
+  let updatedAt = row.signalUpdatedAt;
+  if (needsSignalRefresh(level, updatedAt, now)) {
+    level = (await recomputeSignals([id], now)).get(id) ?? level;
+    updatedAt = now;
+  }
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(reports)
+    .where(and(eq(reports.toiletId, id), inArray(reports.status, OPEN_REPORT_STATUSES)));
+
+  return toToiletDetail(row, { level, openReportCount: n, updatedAt }, now);
+}
+
+/** 이 사용자가 since 이후 이 화장실에서 "지금 확인했어요"를 누른 횟수 */
+export async function countSupplyChecksSince(userId: number, toiletId: number, since: Date) {
+  const [row] = await getDb()
+    .select({ n: count() })
+    .from(supplyChecks)
+    .where(
+      and(
+        eq(supplyChecks.userId, userId),
+        eq(supplyChecks.toiletId, toiletId),
+        gte(supplyChecks.createdAt, since),
+      ),
+    );
+  return row.n;
+}
+
+export type SupplyUpdate = {
+  paper?: "AVAILABLE" | "EMPTY";
+  soap?: "AVAILABLE" | "EMPTY";
+  bidetWorking?: boolean;
+};
+
+/** 비품 상태 갱신 + 확인 기록 */
+export async function saveSupplyCheck(
+  toiletId: number,
+  userId: number,
+  update: SupplyUpdate,
+  now: Date,
+) {
+  await getDb().transaction(async (tx) => {
+    await tx
+      .update(toilets)
+      .set({
+        ...(update.paper ? { paperStatus: update.paper, paperCheckedAt: now } : {}),
+        ...(update.soap ? { soapStatus: update.soap, soapCheckedAt: now } : {}),
+        ...(update.bidetWorking !== undefined
+          ? { bidetWorking: update.bidetWorking, bidetCheckedAt: now }
+          : {}),
+      })
+      .where(eq(toilets.id, toiletId));
+    await tx.insert(supplyChecks).values({ toiletId, userId, createdAt: now });
+  });
 }

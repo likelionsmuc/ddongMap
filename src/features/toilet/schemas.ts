@@ -36,3 +36,15 @@ export const nearbySchema = z.object({
 });
 
 export type NearbyQuery = z.output<typeof nearbySchema>;
+
+export const confirmSuppliesSchema = z
+  .object({
+    toiletId: idSchema,
+    paper: z.enum(["AVAILABLE", "EMPTY"]).optional(),
+    soap: z.enum(["AVAILABLE", "EMPTY"]).optional(),
+    bidetWorking: z.boolean().optional(),
+  })
+  .refine((v) => v.paper || v.soap || v.bidetWorking !== undefined, {
+    message: "확인한 항목을 하나 이상 골라 주세요.",
+  });
+export type ConfirmSuppliesInput = z.input<typeof confirmSuppliesSchema>;
