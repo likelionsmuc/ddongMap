@@ -68,6 +68,31 @@ export async function listReports(
 
 export type ReportView = Awaited<ReturnType<typeof listReports>>[number];
 
+/** 관리자 처리 목록: 모든 화장실의 제보 + 어느 화장실인지 (최신순) */
+export async function listAllReportsForAdmin(
+  statuses: ReportStatus[],
+  cursor: number | undefined,
+  limit: number,
+) {
+  const rows = await getDb()
+    .select({
+      ...reportViewColumns,
+      toilet: {
+        name: toilets.name,
+        buildingId: toilets.buildingId,
+        floor: toilets.floor,
+        gender: toilets.gender,
+        signalLevel: toilets.signalLevel,
+      },
+    })
+    .from(reports)
+    .innerJoin(toilets, eq(toilets.id, reports.toiletId))
+    .where(and(inArray(reports.status, statuses), cursor ? lt(reports.id, cursor) : undefined))
+    .orderBy(desc(reports.id))
+    .limit(limit + 1);
+  return rows.map((row) => ({ ...row, resolveVotesRequired: RESOLVE_VOTES_REQUIRED }));
+}
+
 export async function getReportView(reportId: number): Promise<ReportView | null> {
   const [row] = await getDb()
     .select(reportViewColumns)

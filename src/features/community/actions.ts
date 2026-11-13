@@ -1,9 +1,9 @@
 "use server";
 
-import { requireUser } from "@/features/auth/session";
+import { requireAdmin, requireUser } from "@/features/auth/session";
 import { runAction, type ActionResult } from "@/lib/action";
 import { assertCleanContent } from "@/lib/contentFilter";
-import { forbidden, notFound } from "@/lib/errors";
+import { forbidden, invalidState, notFound } from "@/lib/errors";
 import { assertUnderLimit, RATE_LIMITS, windowStart } from "@/lib/rateLimit";
 
 import type { ContentTargetType } from "@/db/schema";
@@ -24,6 +24,7 @@ import {
   setLike,
   softDeleteComment,
   softDeletePost,
+  unblindContent,
   type PostDetail,
   type PostListItem,
 } from "./queries";
@@ -33,12 +34,14 @@ import {
   deleteCommentSchema,
   deletePostSchema,
   flagContentSchema,
+  moderateContentSchema,
   toggleLikeSchema,
   type CreateCommentInput,
   type CreatePostInput,
   type DeleteCommentInput,
   type DeletePostInput,
   type FlagContentInput,
+  type ModerateContentInput,
   type ToggleLikeInput,
 } from "./schemas";
 
@@ -161,5 +164,36 @@ export async function flagContent(
     const ownerId = await loadTargetOwner(user, targetType, targetId);
     if (ownerId === user.id) throw forbidden("내 글은 신고할 수 없어요.");
     return addFlag(user.id, targetType, targetId, reason);
+  });
+}
+
+/** 관리자 검토 대상: 지워지지 않았고 블라인드된 상태여야 한다 */
+function assertBlinded<T extends { deletedAt: Date | null; isBlinded: boolean }>(
+  target: T | null,
+  message: string,
+): asserts target is T {
+  if (!target || target.deletedAt) throw notFound(message);
+  if (!target.isBlinded) throw invalidState("블라인드된 글·댓글만 처리할 수 있습니다.");
+}
+
+/**
+ * 블라인드된 글·댓글 처리 (관리자, API 명세서 8-10).
+ * 블라인드된 대상은 일반 삭제(deletePost 등)에서 404 이므로 여기서 따로 처리한다.
+ */
+export async function moderateContent(input: ModerateContentInput): Promise<ActionResult<null>> {
+  return runAction(moderateContentSchema, input, async ({ targetType, targetId, decision }) => {
+    await requireAdmin();
+    const now = new Date();
+    if (targetType === "POST") {
+      assertBlinded(await findPostMeta(targetId), "게시글을 찾을 수 없습니다.");
+      if (decision === "UNBLIND") await unblindContent("POST", targetId);
+      else await softDeletePost(targetId, now);
+    } else {
+      const meta = await findCommentMeta(targetId);
+      assertBlinded(meta, "댓글을 찾을 수 없습니다.");
+      if (decision === "UNBLIND") await unblindContent("COMMENT", targetId);
+      else await softDeleteComment(targetId, meta.postId, now);
+    }
+    return null;
   });
 }

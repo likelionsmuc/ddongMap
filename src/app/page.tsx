@@ -1,8 +1,12 @@
+import { AppShell } from "@/components/AppShell";
+
+/** 모바일 우선 한 화면 앱. 넓은 화면에서는 휴대폰 틀 안에 보여준다 */
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 p-8">
-      <h1 className="text-3xl font-bold">ddongMap</h1>
-      <p className="text-zinc-500">내 주변 화장실 지도 — 개발 중</p>
-    </main>
+    <div className="flex min-h-dvh items-center justify-center bg-slate-800 sm:py-6">
+      <div className="relative flex h-dvh w-full max-w-[420px] flex-col overflow-hidden bg-white text-gray-900 shadow-2xl sm:h-[840px] sm:rounded-[36px] sm:border-[8px] sm:border-gray-900">
+        <AppShell />
+      </div>
+    </div>
   );
 }

@@ -98,13 +98,25 @@ describe("decideKakaoLogin", () => {
   });
 
   it("탈퇴한 계정은 막는다", () => {
-    expect(decideKakaoLogin({ id: 3, gender: null, deletedAt: new Date() }, profile)).toEqual({
+    expect(
+      decideKakaoLogin({ id: 3, gender: null, deletedAt: new Date(), suspendedAt: null }, profile),
+    ).toEqual({
+      kind: "withdrawn",
+    });
+  });
+
+  it("정지된 계정은 막는다 (탈퇴가 우선)", () => {
+    const base = { id: 3, gender: null, deletedAt: null, suspendedAt: new Date() };
+    expect(decideKakaoLogin(base, profile)).toEqual({ kind: "suspended" });
+    expect(decideKakaoLogin({ ...base, deletedAt: new Date() }, profile)).toEqual({
       kind: "withdrawn",
     });
   });
 
   it("성별이 비어 있을 때만 카카오 성별로 채운다", () => {
-    expect(decideKakaoLogin({ id: 3, gender: null, deletedAt: null }, profile)).toEqual({
+    expect(
+      decideKakaoLogin({ id: 3, gender: null, deletedAt: null, suspendedAt: null }, profile),
+    ).toEqual({
       kind: "existing",
       userId: 3,
       setGender: "MALE",
@@ -112,7 +124,9 @@ describe("decideKakaoLogin", () => {
   });
 
   it("이미 정한 성별은 카카오 값으로 덮어쓰지 않는다", () => {
-    expect(decideKakaoLogin({ id: 3, gender: "FEMALE", deletedAt: null }, profile)).toEqual({
+    expect(
+      decideKakaoLogin({ id: 3, gender: "FEMALE", deletedAt: null, suspendedAt: null }, profile),
+    ).toEqual({
       kind: "existing",
       userId: 3,
       setGender: null,

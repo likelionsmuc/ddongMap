@@ -3,11 +3,26 @@
 import { z } from "zod";
 
 import { runAction, type ActionResult } from "@/lib/action";
-import { alreadyExists } from "@/lib/errors";
+import { alreadyExists, forbidden, invalidState, notFound } from "@/lib/errors";
 
-import { setUserGenderIfEmpty } from "./queries";
-import { setGenderSchema, type SetGenderInput } from "./schemas";
-import { endSession, requireUser } from "./session";
+import {
+  findUserForAdmin,
+  setUserGenderIfEmpty,
+  setUserSuspension,
+  withdrawUser,
+  type AdminUserView,
+} from "./queries";
+import {
+  setGenderSchema,
+  suspendUserSchema,
+  unsuspendUserSchema,
+  withdrawSchema,
+  type SetGenderInput,
+  type SuspendUserInput,
+  type UnsuspendUserInput,
+  type WithdrawInput,
+} from "./schemas";
+import { endSession, requireAdmin, requireUser } from "./session";
 import type { CurrentUser } from "./types";
 
 /** 로그아웃. 이미 로그아웃 상태여도 성공 */
@@ -27,5 +42,50 @@ export async function setMyGender(input: SetGenderInput): Promise<ActionResult<C
     // 동시에 두 번 눌러도 DB 에서 한 번만 성공한다
     if (!(await setUserGenderIfEmpty(user.id, gender))) throw alreadyExists(message);
     return { ...user, gender };
+  });
+}
+
+/** 회원 탈퇴 (API 명세서 3-6). 같은 카카오 계정으로는 다시 가입할 수 없다 */
+export async function withdraw(input: WithdrawInput): Promise<ActionResult<null>> {
+  return runAction(withdrawSchema, input, async () => {
+    const user = await requireUser();
+    await withdrawUser(user.id, new Date());
+    await endSession();
+    return null;
+  });
+}
+
+type SuspensionView = Pick<AdminUserView, "id" | "suspendedAt" | "suspendReason">;
+
+/** 정지할 수 있는 대상인지 확인한다. 관리자끼리 서로 정지해 운영이 막히는 일을 막는다 */
+async function loadSuspendTarget(userId: number) {
+  const target = await findUserForAdmin(userId);
+  if (!target || target.deletedAt) throw notFound("사용자를 찾을 수 없습니다.");
+  if (target.role === "ADMIN") throw forbidden("관리자는 정지할 수 없습니다.");
+  return target;
+}
+
+/** 사용자 정지 (관리자, API 명세서 3-8). 정지되면 기존 세션도 바로 막힌다 */
+export async function suspendUser(input: SuspendUserInput): Promise<ActionResult<SuspensionView>> {
+  return runAction(suspendUserSchema, input, async ({ userId, reason }) => {
+    await requireAdmin();
+    const target = await loadSuspendTarget(userId);
+    if (target.suspendedAt) throw invalidState("이미 정지된 사용자입니다.");
+    const at = new Date();
+    await setUserSuspension(userId, { at, reason });
+    return { id: userId, suspendedAt: at, suspendReason: reason };
+  });
+}
+
+/** 정지 해제 (관리자) */
+export async function unsuspendUser(
+  input: UnsuspendUserInput,
+): Promise<ActionResult<SuspensionView>> {
+  return runAction(unsuspendUserSchema, input, async ({ userId }) => {
+    await requireAdmin();
+    const target = await loadSuspendTarget(userId);
+    if (!target.suspendedAt) throw invalidState("정지된 사용자가 아닙니다.");
+    await setUserSuspension(userId, null);
+    return { id: userId, suspendedAt: null, suspendReason: null };
   });
 }

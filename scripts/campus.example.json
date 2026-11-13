@@ -1,0 +1,36 @@
+{
+  "buildings": [
+    {
+      "name": "예시관",
+      "latitude": 37.0,
+      "longitude": 127.0,
+      "floors": ["B1", "1", "2"],
+      "toilets": [
+        {
+          "key": "EXAMPLE-1F-M",
+          "floor": "1",
+          "gender": "MALE",
+          "locationNote": "정문 쪽 엘리베이터 옆",
+          "stallCount": 3,
+          "hasBidet": false,
+          "nearElevator": true
+        },
+        {
+          "key": "EXAMPLE-1F-F",
+          "floor": "1",
+          "gender": "FEMALE",
+          "locationNote": "정문 쪽 엘리베이터 옆",
+          "stallCount": 4,
+          "hasBidet": true,
+          "nearElevator": true
+        },
+        {
+          "key": "EXAMPLE-B1-A",
+          "floor": "B1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    }
+  ]
+}

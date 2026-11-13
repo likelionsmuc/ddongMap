@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   try {
     const profile = await fetchKakaoProfile(await exchangeKakaoCode(env, code));
     const result = await loginWithKakao(profile);
-    if (result.kind === "withdrawn") return go(loginErrorPath("withdrawn"));
+    if (result.kind !== "ok") return go(loginErrorPath(result.kind));
     await startSession(result.userId);
     return go(redirectTo);
   } catch (error) {

@@ -11,5 +11,5 @@ export const oauthCookieOptions = {
 };
 
 /** 로그인 실패 시 보낼 화면 */
-export const loginErrorPath = (reason: "kakao" | "withdrawn" | "config") =>
+export const loginErrorPath = (reason: "kakao" | "withdrawn" | "suspended" | "config") =>
   `/login?error=${reason}`;

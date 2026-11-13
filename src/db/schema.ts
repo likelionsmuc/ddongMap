@@ -36,8 +36,8 @@ export const USER_ROLES = ["USER", "ADMIN"] as const;
 
 /** PUBLIC(공중화장실) / OPEN(개방화장실) / ETC */
 export const TOILET_CATEGORIES = ["PUBLIC", "OPEN", "ETC"] as const;
-/** PUBLIC_DATA(공공데이터) / USER(유저 등록) */
-export const TOILET_SOURCES = ["PUBLIC_DATA", "USER"] as const;
+/** PUBLIC_DATA(공공데이터) / USER(유저 등록) / SEED(관리자 시드 스크립트 — 캠퍼스 화장실) */
+export const TOILET_SOURCES = ["PUBLIC_DATA", "USER", "SEED"] as const;
 /** ACTIVE(지도 노출) / PENDING(검수 대기) / CLOSED(폐쇄) */
 export const TOILET_STATUSES = ["ACTIVE", "PENDING", "CLOSED"] as const;
 
@@ -120,6 +120,9 @@ export const users = mysqlTable(
     updatedAt: updatedAt(),
     /** 탈퇴 시각 (soft delete) */
     deletedAt: datetime("deleted_at", { mode: "date", fsp: 6 }),
+    /** 관리자 정지 시각. 정지되면 로그인·모든 로그인 기능이 막힌다 (API 명세서 12장 4번) */
+    suspendedAt: datetime("suspended_at", { mode: "date", fsp: 6 }),
+    suspendReason: varchar("suspend_reason", { length: 200 }),
   },
   (t) => [
     primaryKey({ columns: [t.id] }),

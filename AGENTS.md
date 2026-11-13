@@ -33,6 +33,8 @@ npm run build         # 프로덕션 빌드 확인
 npm run db:generate   # src/db/schema.ts 변경 → drizzle/ 에 마이그레이션 SQL 생성
 npm run db:migrate    # 마이그레이션을 .env.local 의 DB 에 적용
 npm run db:studio     # DB 내용을 브라우저로 보기
+npm run db:seed -- <파일.json> [--dry-run]  # 캠퍼스 건물·화장실 시드 (docs/API 명세서.md 14장)
+npm run make-admin -- <userId> [--revoke]   # 관리자 지정 / 해제
 ```
 
 ## 폴더 구조

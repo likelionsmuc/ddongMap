@@ -49,3 +49,15 @@ export type FlagContentInput = z.input<typeof flagContentSchema>;
 export const BLIND_FLAG_COUNT = 3;
 /** 인기순은 최근 7일 글만 */
 export const POPULAR_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** GET /api/admin/blinded?targetType=POST|COMMENT */
+export const adminBlindedListSchema = cursorPageSchema().extend({
+  targetType: z.enum(CONTENT_TARGET_TYPES).default("POST"),
+});
+
+/** 블라인드된 글·댓글 처리: 문제없으면 UNBLIND(신고 기록 초기화), 문제 있으면 DELETE */
+export const moderateContentSchema = z.object({
+  ...target,
+  decision: z.enum(["UNBLIND", "DELETE"]),
+});
+export type ModerateContentInput = z.input<typeof moderateContentSchema>;

@@ -158,6 +158,12 @@ describe("GET /api/auth/kakao/callback", () => {
     expect(cookieStore.current!.values.has(SESSION_COOKIE)).toBe(false);
   });
 
+  it("정지된 계정은 세션 없이 안내 화면으로", async () => {
+    vi.mocked(queries.loginWithKakao).mockResolvedValue({ kind: "suspended" });
+    expect(location(await callback("code=c&state=abc"))).toBe("/login?error=suspended");
+    expect(cookieStore.current!.values.has(SESSION_COOKIE)).toBe(false);
+  });
+
   it("로그인 설정이 없으면 config 에러", async () => {
     authEnv.current = null;
     expect(location(await callback("code=c&state=abc"))).toBe("/login?error=config");

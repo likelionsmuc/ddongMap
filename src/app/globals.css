@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* 로고 글꼴 (눈누 무료 폰트, 상업적 사용 가능) */
+@font-face {
+  font-family: "MaplestoryOTFBold";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff")
+    format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -11,6 +21,7 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto,
     sans-serif;
+  --font-maplestory: "MaplestoryOTFBold", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {

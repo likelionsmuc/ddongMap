@@ -123,38 +123,44 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 
 ## 2. API 목록 한눈에 보기
 
-| #   | 기능          | 메서드 | 경로 / 함수                                   | 로그인   | 비고                     |
-| --- | ------------- | ------ | --------------------------------------------- | -------- | ------------------------ |
-| 1   | 인증          | GET    | `/api/auth/kakao`                             | -        | 카카오 로그인 시작       |
-| 2   | 인증          | GET    | `/api/auth/kakao/callback`                    | -        | 세션 쿠키 발급           |
-| 3   | 인증          | ACTION | `logout()`                                    | ✅       |                          |
-| 4   | 인증          | GET    | `/api/me`                                     | ✅       | 내 계정 (본인만)         |
-| 5   | 인증          | ACTION | `setMyGender()`                               | ✅       | 성별 최초 1회 설정       |
-| 6   | 지도          | GET    | `/api/buildings`                              | -        | 건물·층 목록             |
-| 7   | 지도          | GET    | `/api/toilets`                                | -        | **기존 API 확장**        |
-| 8   | 지도          | GET    | `/api/toilets/nearby`                         | -        | 거리순                   |
-| 9   | 상세          | GET    | `/api/toilets/{toiletId}`                     | -        |                          |
-| 10  | 상세          | ACTION | `confirmSupplies()`                           | ✅       | "지금 확인했어요"        |
-| 11  | 등록          | ACTION | `requestToilet()`                             | ✅       | 등록 요청 (검수 대기)    |
-| 12  | 등록          | GET    | `/api/me/toilet-requests`                     | ✅       | 내 등록 요청 목록        |
-| 13  | 등록 (관리자) | GET    | `/api/admin/toilets?status=PENDING`           | ✅ ADMIN | 검수 대기 목록           |
-| 14  | 등록 (관리자) | ACTION | `reviewToiletRequest()`                       | ✅ ADMIN | 승인 / 반려              |
-| 15  | 리뷰          | GET    | `/api/toilets/{toiletId}/reviews`             | -        |                          |
-| 16  | 리뷰          | ACTION | `upsertReview()`                              | ✅       | 1인 1리뷰, 수정 가능     |
-| 17  | 리뷰          | ACTION | `deleteReview()`                              | ✅       | 본인/관리자              |
-| 18  | 커뮤니티      | GET    | `/api/communities`                            | ✅       | 내 성별의 층 게시판 목록 |
-| 19  | 커뮤니티      | GET    | `/api/communities/{buildingId}/{floor}/posts` | ✅       | 층 게시판 글 목록        |
-| 20  | 커뮤니티      | GET    | `/api/posts/{postId}`                         | ✅       | 댓글 포함                |
-| 21  | 커뮤니티      | ACTION | `createPost()`                                | ✅       |                          |
-| 22  | 커뮤니티      | ACTION | `deletePost()`                                | ✅       | 본인/관리자              |
-| 23  | 커뮤니티      | ACTION | `createComment()`                             | ✅       |                          |
-| 24  | 커뮤니티      | ACTION | `deleteComment()`                             | ✅       | 본인/관리자              |
-| 25  | 커뮤니티      | ACTION | `toggleLike()`                                | ✅       | 공감                     |
-| 26  | 커뮤니티      | ACTION | `flagContent()`                               | ✅       | 게시글/댓글 신고         |
-| 27  | 제보          | GET    | `/api/toilets/{toiletId}/reports`             | -        |                          |
-| 28  | 제보          | ACTION | `createReport()`                              | ✅       | 3초 제보                 |
-| 29  | 제보          | ACTION | `confirmReportResolved()`                     | ✅       | 이용자 해결 확인         |
-| 30  | 제보 (관리자) | ACTION | `updateReportStatus()`                        | ✅ ADMIN |                          |
+| #   | 기능              | 메서드 | 경로 / 함수                                   | 로그인   | 비고                     |
+| --- | ----------------- | ------ | --------------------------------------------- | -------- | ------------------------ |
+| 1   | 인증              | GET    | `/api/auth/kakao`                             | -        | 카카오 로그인 시작       |
+| 2   | 인증              | GET    | `/api/auth/kakao/callback`                    | -        | 세션 쿠키 발급           |
+| 3   | 인증              | ACTION | `logout()`                                    | ✅       |                          |
+| 4   | 인증              | GET    | `/api/me`                                     | ✅       | 내 계정 (본인만)         |
+| 5   | 인증              | ACTION | `setMyGender()`                               | ✅       | 성별 최초 1회 설정       |
+| 6   | 지도              | GET    | `/api/buildings`                              | -        | 건물·층 목록             |
+| 7   | 지도              | GET    | `/api/toilets`                                | -        | **기존 API 확장**        |
+| 8   | 지도              | GET    | `/api/toilets/nearby`                         | -        | 거리순                   |
+| 9   | 상세              | GET    | `/api/toilets/{toiletId}`                     | -        |                          |
+| 10  | 상세              | ACTION | `confirmSupplies()`                           | ✅       | "지금 확인했어요"        |
+| 11  | 등록              | ACTION | `requestToilet()`                             | ✅       | 등록 요청 (검수 대기)    |
+| 12  | 등록              | GET    | `/api/me/toilet-requests`                     | ✅       | 내 등록 요청 목록        |
+| 13  | 등록 (관리자)     | GET    | `/api/admin/toilets?status=PENDING`           | ✅ ADMIN | 검수 대기 목록           |
+| 14  | 등록 (관리자)     | ACTION | `reviewToiletRequest()`                       | ✅ ADMIN | 승인 / 반려              |
+| 15  | 리뷰              | GET    | `/api/toilets/{toiletId}/reviews`             | -        |                          |
+| 16  | 리뷰              | ACTION | `upsertReview()`                              | ✅       | 1인 1리뷰, 수정 가능     |
+| 17  | 리뷰              | ACTION | `deleteReview()`                              | ✅       | 본인/관리자              |
+| 18  | 커뮤니티          | GET    | `/api/communities`                            | ✅       | 내 성별의 층 게시판 목록 |
+| 19  | 커뮤니티          | GET    | `/api/communities/{buildingId}/{floor}/posts` | ✅       | 층 게시판 글 목록        |
+| 20  | 커뮤니티          | GET    | `/api/posts/{postId}`                         | ✅       | 댓글 포함                |
+| 21  | 커뮤니티          | ACTION | `createPost()`                                | ✅       |                          |
+| 22  | 커뮤니티          | ACTION | `deletePost()`                                | ✅       | 본인/관리자              |
+| 23  | 커뮤니티          | ACTION | `createComment()`                             | ✅       |                          |
+| 24  | 커뮤니티          | ACTION | `deleteComment()`                             | ✅       | 본인/관리자              |
+| 25  | 커뮤니티          | ACTION | `toggleLike()`                                | ✅       | 공감                     |
+| 26  | 커뮤니티          | ACTION | `flagContent()`                               | ✅       | 게시글/댓글 신고         |
+| 27  | 제보              | GET    | `/api/toilets/{toiletId}/reports`             | -        |                          |
+| 28  | 제보              | ACTION | `createReport()`                              | ✅       | 3초 제보                 |
+| 29  | 제보              | ACTION | `confirmReportResolved()`                     | ✅       | 이용자 해결 확인         |
+| 30  | 제보 (관리자)     | ACTION | `updateReportStatus()`                        | ✅ ADMIN |                          |
+| 31  | 인증              | ACTION | `withdraw()`                                  | ✅       | 회원 탈퇴                |
+| 32  | 인증 (관리자)     | GET    | `/api/admin/users`                            | ✅ ADMIN | 사용자 목록              |
+| 33  | 인증 (관리자)     | ACTION | `suspendUser()` / `unsuspendUser()`           | ✅ ADMIN | 정지 / 해제              |
+| 34  | 커뮤니티 (관리자) | GET    | `/api/admin/blinded`                          | ✅ ADMIN | 블라인드 검토 목록       |
+| 35  | 커뮤니티 (관리자) | ACTION | `moderateContent()`                           | ✅ ADMIN | 블라인드 해제 / 삭제     |
+| 36  | 제보 (관리자)     | GET    | `/api/admin/reports`                          | ✅ ADMIN | 전체 제보 처리 목록      |
 
 ---
 
@@ -176,6 +182,7 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 - 카카오가 성별을 주면 **처음 가입할 때만** `users.gender` 에 저장한다. 이미 성별이 있으면 덮어쓰지 않는다.
 - `state` 값이 다르거나 `code` 가 없으면 `/login?error=kakao` 로 302.
 - 탈퇴(`deleted_at`)한 계정이 다시 로그인하면 새 계정으로 취급하지 않고 `/login?error=withdrawn` 로 보낸다 → [12. 결정 필요 사항](#12-결정-필요-사항) 7번.
+- 관리자가 정지(`suspended_at`)한 계정은 `/login?error=suspended` 로 보낸다 (세션 발급 안 함).
 
 ### 3-3. `ACTION logout()`
 
@@ -191,9 +198,9 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 
 - `gender` 가 `null` 이면 프론트에서 성별 선택 화면을 띄운다.
 
-| 에러 | 상황                            |
-| ---- | ------------------------------- |
-| 401  | 로그인 안 됨 / 탈퇴한 계정 세션 |
+| 에러 | 상황                                 |
+| ---- | ------------------------------------ |
+| 401  | 로그인 안 됨 / 탈퇴·정지된 계정 세션 |
 
 ### 3-5. `ACTION setMyGender(input)` — 성별 최초 설정
 
@@ -208,6 +215,57 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 반환: 3-4 형식.
 
 - **처음 한 번만** 설정할 수 있다. 이미 설정돼 있으면 같은 값이어도 `409 ALREADY_EXISTS` (변경은 관리자 문의).
+
+### 3-6. `ACTION withdraw(input)` — 회원 탈퇴
+
+대응 REST: `DELETE /api/me`
+
+```ts
+{
+  confirm: true; // 실수로 호출되지 않도록 필수
+}
+```
+
+반환 `{ ok: true, data: null }`. 세션 쿠키도 지운다.
+
+- `users.deleted_at` 을 채우고 닉네임은 `"탈퇴한 사용자"`, 프로필 사진은 `null` 로 지운다.
+- 행 자체는 남긴다: 같은 카카오 계정의 재가입을 막는 데 `provider_id` 가 필요하다 (12장 7번). 작성한 글·리뷰는 익명이라 그대로 둔다.
+
+### 3-7. `GET /api/admin/users` — 사용자 목록 (관리자)
+
+**Query**: `suspended`(`true`/`false`, 없으면 전체), `cursor`, `limit`. 탈퇴한 사용자는 빼고 최신 가입순.
+
+```json
+{
+  "items": [
+    {
+      "id": 9,
+      "nickname": "카카오닉네임",
+      "role": "USER",
+      "gender": "MALE",
+      "createdAt": "…",
+      "suspendedAt": null,
+      "suspendReason": null
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+### 3-8. `ACTION suspendUser(input)` / `ACTION unsuspendUser(input)` — 정지 / 해제 (관리자)
+
+대응 REST: `POST /api/admin/users/{userId}/suspension`, `DELETE …/suspension`
+
+```ts
+suspendUser({ userId: number; reason: string /* 1~200자 */ })
+unsuspendUser({ userId: number })
+```
+
+반환 `{ id, suspendedAt, suspendReason }`.
+
+- 정지되면 **기존 세션도 바로 막힌다** (요청마다 DB 에서 확인). 로그인도 `/login?error=suspended`.
+- 관리자는 정지할 수 없다 (`403`). 없는/탈퇴한 사용자 `404`. 이미 정지됐거나 정지 안 된 사용자를 해제하면 `400 INVALID_STATE`.
+- 정지할 사용자 ID 는 8-9 블라인드 목록의 `authorId` 나 3-7 목록에서 찾는다.
 
 ---
 
@@ -716,8 +774,50 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 ```
 
 - 1인 1회 (`409 ALREADY_EXISTS`). 자기 글은 신고 불가 (`403`).
-- **서로 다른 사용자 3명** 이상 신고하면 자동 블라인드 → 관리자 검토 대기.
+- **서로 다른 사용자 3명** 이상 신고하면 자동 블라인드 → 관리자 검토 대기 (8-9, 8-10).
 - 작성 시점 자동 필터: 금칙어 목록 + 전화번호·학번(숫자 8~10자리)·이메일 패턴이 들어가면 `422 CONTENT_BLOCKED` 로 저장 자체를 막는다.
+
+### 8-9. `GET /api/admin/blinded` — 블라인드 검토 목록 (관리자)
+
+**Query**: `targetType`(`POST`/`COMMENT`, 기본 `POST`), `cursor`, `limit`. 지워진 것과, 글이 지워진 댓글은 빠진다.
+
+```json
+{
+  "items": [
+    {
+      "targetType": "POST",
+      "id": 31,
+      "postId": 31,
+      "buildingId": 1,
+      "floor": "2",
+      "gender": "FEMALE",
+      "authorId": 9,
+      "content": "…",
+      "createdAt": "…",
+      "flags": { "ABUSE": 2, "SPAM": 1 }
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+- `authorId` 는 정지 처리를 위해 **관리자 응답에만** 넣는다. 일반 사용자 응답에는 절대 넣지 않는다 (0-5).
+
+### 8-10. `ACTION moderateContent(input)` — 블라인드 처리 (관리자)
+
+```ts
+{
+  targetType: "POST" | "COMMENT";
+  targetId: number;
+  decision: "UNBLIND" | "DELETE";
+}
+```
+
+반환 `{ ok: true, data: null }`.
+
+- `UNBLIND`: 블라인드를 풀고 **신고 기록도 지운다** (그대로 두면 다음 신고 한 번에 다시 블라인드되므로).
+- `DELETE`: 삭제(soft delete). 댓글이면 글의 댓글 수도 줄인다.
+- 블라인드되지 않은 대상은 `400 INVALID_STATE` (일반 삭제는 8-5). 없거나 지워졌으면 `404`.
 
 ---
 
@@ -813,6 +913,12 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 - `role = ADMIN` 만 (`403`). 관리자는 표 없이 바로 `RESOLVED` 로 바꿀 수 있다.
 - 상태는 앞으로만 간다: `RECEIVED → CHECKING → RESOLVED` (`RECEIVED → RESOLVED` 도 허용). 같은 상태로 바꾸거나 되돌리면 `400 INVALID_STATE`.
 
+### 9-5. `GET /api/admin/reports` — 전체 제보 처리 목록 (관리자)
+
+**Query**: 9-1 과 같음 (`status` 기본 `RECEIVED,CHECKING`, `cursor`, `limit`). 모든 화장실의 제보를 최신순으로.
+
+응답 항목은 9-1 형식에 `toiletId` 와 `toilet: { name, buildingId, floor, gender, signalLevel }` 이 더해진다.
+
 ---
 
 ## 10. 위험 신호등 계산 로직 (초기값 — 운영하며 조정)
@@ -866,15 +972,15 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 
 ## 12. 결정 필요 사항
 
-| #   | 질문                                                  | 이 문서의 제안                                                           |
-| --- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
-| 1   | 학교 인증(학교 메일 등)을 할까?                       | MVP 에서는 안 함. Phase 2 에서 검토.                                     |
-| 2   | 대상 학교는 하나뿐인가?                               | 하나로 가정 (`campus` 테이블 없이 `buildings` 만).                       |
-| 3   | 장애인 화장실(`ACCESSIBLE`) 이용자는 어느 커뮤니티로? | 따로 만들지 않음. 각자 자기 성별의 층 게시판 이용.                       |
-| 4   | 성별을 거짓으로 고르는 경우는?                        | 완벽히 막을 수 없음. 변경 불가 + 신고 3회 블라인드 + 관리자 정지로 대응. |
-| 5   | 건물 데이터는 누가 넣나?                              | 관리자 시드 스크립트. 화장실은 시드 + 이용자 등록 요청.                  |
-| 6   | 기존 `review_images`, `bookmarks` 는?                 | MVP 범위 밖 → 테이블은 두되 API 는 만들지 않음.                          |
-| 7   | 탈퇴 후 재가입 허용?                                  | 일단 막음. 정책 정해지면 수정.                                           |
+| #   | 질문                                                  | 이 문서의 제안                                                                |
+| --- | ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1   | 학교 인증(학교 메일 등)을 할까?                       | MVP 에서는 안 함. Phase 2 에서 검토.                                          |
+| 2   | 대상 학교는 하나뿐인가?                               | 하나로 가정 (`campus` 테이블 없이 `buildings` 만).                            |
+| 3   | 장애인 화장실(`ACCESSIBLE`) 이용자는 어느 커뮤니티로? | 따로 만들지 않음. 각자 자기 성별의 층 게시판 이용.                            |
+| 4   | 성별을 거짓으로 고르는 경우는?                        | 완벽히 막을 수 없음. 변경 불가 + 신고 3회 블라인드 + 관리자 정지(3-8)로 대응. |
+| 5   | 건물 데이터는 누가 넣나?                              | 관리자 시드 스크립트(14장). 화장실은 시드 + 이용자 등록 요청.                 |
+| 6   | 기존 `review_images`, `bookmarks` 는?                 | MVP 범위 밖 → 테이블은 두되 API 는 만들지 않음.                               |
+| 7   | 탈퇴 후 재가입 허용?                                  | 일단 막음. 정책 정해지면 수정.                                                |
 
 ---
 
@@ -882,7 +988,7 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 
 | 대상                         | 변경                                                                                                                                                                                                                                                                                                |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `users` (컬럼 추가)          | `gender` (`MALE`/`FEMALE`, null 허용)                                                                                                                                                                                                                                                               |
+| `users` (컬럼 추가)          | `gender` (`MALE`/`FEMALE`, null 허용), `suspended_at`, `suspend_reason` (관리자 정지 — 마이그레이션 0002)                                                                                                                                                                                           |
 | `buildings` (신규)           | `id`, `name`, `latitude`, `longitude`, `floors`(JSON 문자열 배열)                                                                                                                                                                                                                                   |
 | `toilets` (컬럼 추가)        | `building_id`, `floor`, `gender`, `location_note`, `stall_count`, `has_bidet`, `bidet_working`, `bidet_checked_at`, `paper_status`, `paper_checked_at`, `soap_status`, `soap_checked_at`, `is_single_room`, `partition_note`, `near_elevator`, `signal_level`, `signal_updated_at`, `reject_reason` |
 | `reviews` (그대로)           | 청결도 = `rating`. `toilets.rating_sum/review_count` 그대로                                                                                                                                                                                                                                         |
@@ -896,3 +1002,19 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 | `supply_checks` (신규)       | `toilet_id`, `user_id`, `created_at` — 비품 확인 레이트 리밋용                                                                                                                                                                                                                                      |
 
 > `features/` 폴더: `map`, `toilet`, `review`, `community`, `report`, `auth`. AGENTS.md 의 기능·커밋 범위 목록에 `community`, `report` 를 추가한다.
+
+---
+
+## 14. 운영 스크립트
+
+API 로 만들지 않고 터미널에서 실행하는 관리 작업. **둘 다 `.env.local` 의 DB 에 바로 쓰므로** 실행 전에 출력되는 `대상 DB` 를 확인한다.
+
+| 명령                                       | 하는 일                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `npm run make-admin -- <userId>`           | 관리자로 지정 (`--revoke` 를 붙이면 해제). `userId` 는 그 사람이 로그인 후 `GET /api/me` 로 확인 |
+| `npm run db:seed -- <파일.json> --dry-run` | 건물·화장실 시드 파일 검증만                                                                     |
+| `npm run db:seed -- <파일.json>`           | 건물(이름 기준)·화장실(`key` 기준) 추가 또는 정보 수정                                           |
+
+- 관리자를 만드는 API 는 일부러 두지 않는다 (첫 관리자는 API 로 만들 수 없고, 권한 상승 경로를 줄이기 위해).
+- 시드 파일 형식은 `scripts/campus.example.json` 참고. 화장실은 `source = SEED`, `external_id = key` 로 저장된다.
+- 시드를 다시 실행해도 별점·비품 상태·신호등·운영 상태(`status`)는 덮어쓰지 않는다. 파일에서 뺀 건물·화장실도 지우지 않는다 (필요하면 관리자가 `CLOSED` 처리).

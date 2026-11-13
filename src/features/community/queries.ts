@@ -382,3 +382,90 @@ export async function countCommentsSince(userId: number, since: Date) {
     .where(and(eq(comments.userId, userId), gte(comments.createdAt, since)));
   return row.n;
 }
+
+// ── 관리자: 신고 누적으로 블라인드된 글·댓글 검토 ─────────────
+
+/** 대상별 신고 사유 건수. 예: { ABUSE: 2, SPAM: 1 } */
+async function flagReasonCounts(targetType: ContentTargetType, targetIds: number[]) {
+  const result = new Map<number, Partial<Record<ContentFlagReason, number>>>();
+  if (targetIds.length === 0) return result;
+  const rows = await getDb()
+    .select({ targetId: contentFlags.targetId, reason: contentFlags.reason, n: count() })
+    .from(contentFlags)
+    .where(and(eq(contentFlags.targetType, targetType), inArray(contentFlags.targetId, targetIds)))
+    .groupBy(contentFlags.targetId, contentFlags.reason);
+  for (const r of rows) result.set(r.targetId, { ...result.get(r.targetId), [r.reason]: r.n });
+  return result;
+}
+
+/**
+ * 블라인드 검토 대기 목록 (최신 글·댓글부터).
+ * 관리자 화면이라 정지 처리를 위해 작성자 ID 를 포함한다 — 일반 사용자 응답에는 절대 넣지 않는다.
+ */
+export async function listBlindedForAdmin(
+  targetType: ContentTargetType,
+  cursor: number | undefined,
+  limit: number,
+) {
+  const db = getDb();
+  const board = { buildingId: posts.buildingId, floor: posts.floor, gender: posts.gender };
+  const rows =
+    targetType === "POST"
+      ? await db
+          .select({
+            id: posts.id,
+            postId: posts.id,
+            ...board,
+            authorId: posts.userId,
+            content: posts.content,
+            createdAt: posts.createdAt,
+          })
+          .from(posts)
+          .where(
+            and(
+              eq(posts.isBlinded, true),
+              isNull(posts.deletedAt),
+              cursor ? lt(posts.id, cursor) : undefined,
+            ),
+          )
+          .orderBy(desc(posts.id))
+          .limit(limit + 1)
+      : await db
+          .select({
+            id: comments.id,
+            postId: comments.postId,
+            ...board,
+            authorId: comments.userId,
+            content: comments.content,
+            createdAt: comments.createdAt,
+          })
+          .from(comments)
+          .innerJoin(posts, eq(posts.id, comments.postId))
+          // 글이 지워졌으면 댓글도 안 보이므로 검토할 필요가 없다
+          .where(
+            and(
+              eq(comments.isBlinded, true),
+              isNull(comments.deletedAt),
+              isNull(posts.deletedAt),
+              cursor ? lt(comments.id, cursor) : undefined,
+            ),
+          )
+          .orderBy(desc(comments.id))
+          .limit(limit + 1);
+  const flags = await flagReasonCounts(
+    targetType,
+    rows.map((r) => r.id),
+  );
+  return rows.map((r) => ({ ...r, targetType, flags: flags.get(r.id) ?? {} }));
+}
+
+/** 블라인드 해제. 신고 기록도 지워서 다음 신고 한 번에 바로 다시 블라인드되지 않게 한다 */
+export async function unblindContent(targetType: ContentTargetType, targetId: number) {
+  const table = counterTable(targetType);
+  await getDb().transaction(async (tx) => {
+    await tx.update(table).set({ isBlinded: false }).where(eq(table.id, targetId));
+    await tx
+      .delete(contentFlags)
+      .where(and(eq(contentFlags.targetType, targetType), eq(contentFlags.targetId, targetId)));
+  });
+}
