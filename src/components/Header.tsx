@@ -5,25 +5,63 @@ import { useState } from "react";
 
 import { AccountButton } from "@/features/auth/components/AccountButton";
 
-/** 앱 상단: 로고 + 건물 검색 + 계정 */
-export function Header({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
+import { TopTabs, type TabId } from "./Navigation";
+
+const searchInputClass =
+  "w-full rounded-xl bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-300 focus:outline-none";
+
+/** 앱 상단: 로고 + (넓은 화면) 탭·검색창 + 계정 */
+export function Header({
+  query,
+  onQuery,
+  activeTab,
+  onTab,
+  onOpenMy,
+}: {
+  query: string;
+  onQuery: (query: string) => void;
+  activeTab: TabId | null;
+  onTab: (tab: TabId) => void;
+  onOpenMy: () => void;
+}) {
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <header className="shrink-0 bg-blue-600 text-white shadow-md">
-      <div className="flex items-center justify-between p-4">
-        <div className="flex items-center gap-2">
+    <header className="relative z-30 shrink-0 bg-blue-600 text-white shadow-md">
+      <div className="flex w-full items-center gap-4 px-4 py-3 md:px-6">
+        <button
+          type="button"
+          onClick={() => onTab("map")}
+          className="flex shrink-0 items-center gap-2 text-left"
+        >
           <span className="text-3xl">💩</span>
-          <div>
-            <h1 className="font-maplestory text-2xl font-extrabold tracking-wide text-white drop-shadow-sm">
-              먼쾌귀
-            </h1>
-            <p className="text-[11px] font-medium text-blue-100">
-              먼가 쾌변하는 귀여운 녀석들 • 상명대학교
-            </p>
+          <span>
+            <span className="font-maplestory block text-2xl tracking-wide text-white drop-shadow-sm">
+              똥지도
+            </span>
+            <span className="block text-[11px] font-medium text-blue-100">
+              상명대학교 화장실 지도
+            </span>
+          </span>
+        </button>
+
+        <TopTabs activeTab={activeTab} onChange={onTab} />
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <div className="relative hidden w-56 lg:block">
+            <Search
+              size={16}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="search"
+              aria-label="건물 검색"
+              placeholder="건물 이름으로 찾기"
+              value={query}
+              onChange={(e) => onQuery(e.target.value)}
+              className={`${searchInputClass} pl-9`}
+            />
           </div>
-        </div>
-        <div className="flex items-center gap-1.5">
           <button
             type="button"
             aria-label={searchOpen ? "검색 닫기" : "건물 검색"}
@@ -31,22 +69,23 @@ export function Header({ query, onQuery }: { query: string; onQuery: (query: str
               if (searchOpen) onQuery("");
               setSearchOpen((v) => !v);
             }}
-            className="rounded-full bg-blue-700/80 p-2 text-white transition hover:bg-blue-800 active:scale-95"
+            className="rounded-full bg-blue-700/80 p-2 text-white transition hover:bg-blue-800 active:scale-95 lg:hidden"
           >
             {searchOpen ? <X size={18} /> : <Search size={18} />}
           </button>
-          <AccountButton />
+          <AccountButton onOpenMy={onOpenMy} />
         </div>
       </div>
       {searchOpen && (
-        <div className="px-4 pb-3">
+        <div className="w-full px-4 pb-3 md:px-6 lg:hidden">
           <input
             type="search"
             autoFocus
+            aria-label="건물 검색"
             placeholder="건물 이름으로 찾기"
             value={query}
             onChange={(e) => onQuery(e.target.value)}
-            className="w-full rounded-xl bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none"
+            className={searchInputClass}
           />
         </div>
       )}

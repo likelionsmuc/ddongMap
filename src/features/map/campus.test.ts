@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildCampus,
   campusBounds,
+  toiletQueryBounds,
   floorLabel,
   getRatingColor,
   projectToBox,
@@ -80,6 +81,21 @@ describe("campusBounds / projectToBox", () => {
     ])!;
     expect(wide.neLat - wide.swLat).toBeCloseTo(0.5);
     expect(wide.neLng - wide.swLng).toBeCloseTo(0.106);
+  });
+
+  it("화장실 조회 영역: 멀리 떨어진 지역은 따로, 가까운 건물은 하나로", () => {
+    expect(toiletQueryBounds([])).toEqual([]);
+    const areas = toiletQueryBounds([
+      { latitude: 36.833, longitude: 127.178 }, // 천안
+      { latitude: 36.835, longitude: 127.18 },
+      { latitude: 37.602, longitude: 126.955 }, // 서울
+    ]);
+    expect(areas).toHaveLength(2);
+    for (const a of areas) {
+      expect(a.neLat - a.swLat).toBeLessThanOrEqual(0.5);
+      expect(a.neLng - a.swLng).toBeLessThanOrEqual(0.5);
+    }
+    expect(areas[0]).toMatchObject({ swLat: 36.83, neLat: 36.838 });
   });
 
   it("북쪽 건물이 위, 동쪽 건물이 오른쪽. 건물이 하나면 가운데", () => {

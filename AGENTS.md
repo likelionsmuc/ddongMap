@@ -35,6 +35,7 @@ npm run db:migrate    # 마이그레이션을 .env.local 의 DB 에 적용
 npm run db:studio     # DB 내용을 브라우저로 보기
 npm run db:seed -- <파일.json> [--dry-run]  # 캠퍼스 건물·화장실 시드 (docs/API 명세서.md 14장)
 npm run make-admin -- <userId> [--revoke]   # 관리자 지정 / 해제
+cd mobile && npm run apk                    # 안드로이드 디버그 APK (mobile/README.md)
 ```
 
 ## 폴더 구조
@@ -54,6 +55,7 @@ src/
     index.ts              # getDb() — 서버 전용 DB 클라이언트
   lib/                    # 공통 유틸 (env, api 응답 헬퍼 등)
 drizzle/                  # 생성된 마이그레이션 SQL (직접 수정 금지)
+mobile/                   # 안드로이드 앱 (Capacitor). 배포된 웹을 띄우는 별도 패키지
 ```
 
 기능(`features/`) 이름: `map`, `toilet`, `review`, `community`, `report`, `bookmark`, `auth` — 커밋 범위(scope)와 같다.

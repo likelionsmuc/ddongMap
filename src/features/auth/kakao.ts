@@ -39,7 +39,8 @@ export async function exchangeKakaoCode(env: AuthEnv, code: string): Promise<str
     body,
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`카카오 토큰 발급 실패 (${res.status})`);
+  // 실패 원인(KOE010 시크릿 불일치, KOE006 리다이렉트 URI 등)은 응답 본문에만 있다. 본문엔 키·토큰이 없다
+  if (!res.ok) throw new Error(`카카오 토큰 발급 실패 (${res.status}) ${await res.text()}`);
   const json = (await res.json()) as { access_token?: unknown };
   if (typeof json.access_token !== "string") throw new Error("카카오 토큰 응답 형식 오류");
   return json.access_token;
@@ -50,7 +51,7 @@ export async function fetchKakaoProfile(accessToken: string): Promise<KakaoProfi
     headers: { Authorization: `Bearer ${accessToken}` },
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`카카오 사용자 정보 조회 실패 (${res.status})`);
+  if (!res.ok) throw new Error(`카카오 사용자 정보 조회 실패 (${res.status}) ${await res.text()}`);
   return parseKakaoProfile(await res.json());
 }
 

@@ -12,7 +12,9 @@ vi.mock("@/lib/env", () => ({ getAuthEnv: () => authEnv.current }));
 vi.mock("@/features/auth/queries", () => ({
   findActiveUserById: vi.fn(),
   setUserGenderIfEmpty: vi.fn(),
+  setUserNickname: vi.fn(),
   loginWithKakao: vi.fn(),
+  WITHDRAWN_NICKNAME: "탈퇴한 사용자",
 }));
 vi.mock("@/features/auth/kakao", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/auth/kakao")>()),
@@ -27,7 +29,7 @@ const { SESSION_COOKIE } = await import("@/features/auth/session");
 const { GET: getMe } = await import("@/app/api/me/route");
 const { GET: startKakao } = await import("@/app/api/auth/kakao/route");
 const { GET: kakaoCallback } = await import("@/app/api/auth/kakao/callback/route");
-const { setMyGender, logout } = await import("@/features/auth/actions");
+const { setMyGender, updateMyProfile, logout } = await import("@/features/auth/actions");
 
 const SECRET = "s".repeat(32);
 const ENV = {
@@ -123,12 +125,17 @@ describe("GET /api/auth/kakao/callback", () => {
     new URL(res.headers.get("location")!).pathname + new URL(res.headers.get("location")!).search;
 
   it("성공하면 세션 쿠키를 만들고 원래 경로로 보낸다", async () => {
-    vi.mocked(queries.loginWithKakao).mockResolvedValue({ kind: "ok", userId: 42 });
+    vi.mocked(queries.loginWithKakao).mockResolvedValue({ kind: "ok", userId: 42, isNew: false });
     const res = await callback("code=c&state=abc");
     expect(res.status).toBe(302);
     expect(location(res)).toBe("/toilets/3");
     expect(cookieStore.current!.values.get(SESSION_COOKIE)).toMatch(/^42\./);
     expect(cookieStore.current!.values.has("ddm_oauth_state")).toBe(false);
+  });
+
+  it("처음 가입했으면 welcome 표시를 붙여 보낸다 (닉네임·성별 설정 창)", async () => {
+    vi.mocked(queries.loginWithKakao).mockResolvedValue({ kind: "ok", userId: 42, isNew: true });
+    expect(location(await callback("code=c&state=abc"))).toBe("/toilets/3?welcome=1");
   });
 
   it.each([
@@ -212,6 +219,74 @@ describe("setMyGender", () => {
       ok: true,
       data: { id: 7, nickname: "테스터", role: "USER", gender: "MALE" },
     });
+  });
+});
+
+describe("updateMyProfile", () => {
+  it("비로그인 401", async () => {
+    expect(await updateMyProfile({ nickname: "똥지도" })).toMatchObject({
+      ok: false,
+      error: { code: "UNAUTHORIZED" },
+    });
+  });
+
+  it.each([
+    ["너무 짧음", " 가 "],
+    ["너무 김", "가".repeat(21)],
+  ])("닉네임 %s → INVALID_INPUT", async (_, nickname) => {
+    loginAs(userFixture());
+    expect(await updateMyProfile({ nickname })).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_INPUT" },
+    });
+    expect(queries.setUserNickname).not.toHaveBeenCalled();
+  });
+
+  it("욕설·탈퇴 표시 닉네임은 막는다", async () => {
+    loginAs(userFixture());
+    expect(await updateMyProfile({ nickname: "씨발놈" })).toMatchObject({
+      ok: false,
+      error: { code: "CONTENT_BLOCKED" },
+    });
+    expect(await updateMyProfile({ nickname: "탈퇴한 사용자" })).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_INPUT" },
+    });
+    expect(queries.setUserNickname).not.toHaveBeenCalled();
+  });
+
+  it("처음이면 닉네임과 성별을 함께 정한다 (앞뒤 공백 제거)", async () => {
+    loginAs(userFixture({ gender: null }));
+    vi.mocked(queries.setUserGenderIfEmpty).mockResolvedValue(true);
+    expect(await updateMyProfile({ nickname: " 똥지도 ", gender: "FEMALE" })).toEqual({
+      ok: true,
+      data: { id: 7, nickname: "똥지도", role: "USER", gender: "FEMALE" },
+    });
+    expect(queries.setUserNickname).toHaveBeenCalledWith(7, "똥지도");
+  });
+
+  it("성별이 이미 있으면 닉네임만 바꿀 수 있다", async () => {
+    loginAs(userFixture({ gender: "MALE" }));
+    expect(await updateMyProfile({ nickname: "새이름" })).toMatchObject({
+      ok: true,
+      data: { nickname: "새이름", gender: "MALE" },
+    });
+    expect(queries.setUserGenderIfEmpty).not.toHaveBeenCalled();
+
+    expect(await updateMyProfile({ nickname: "새이름", gender: "FEMALE" })).toMatchObject({
+      ok: false,
+      error: { code: "ALREADY_EXISTS" },
+    });
+  });
+
+  it("동시 요청으로 성별이 먼저 정해졌으면 닉네임도 바꾸지 않는다", async () => {
+    loginAs(userFixture({ gender: null }));
+    vi.mocked(queries.setUserGenderIfEmpty).mockResolvedValue(false);
+    expect(await updateMyProfile({ nickname: "똥지도", gender: "MALE" })).toMatchObject({
+      ok: false,
+      error: { code: "ALREADY_EXISTS" },
+    });
+    expect(queries.setUserNickname).not.toHaveBeenCalled();
   });
 });
 

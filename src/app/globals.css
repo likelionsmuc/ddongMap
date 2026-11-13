@@ -10,6 +10,7 @@
   font-display: swap;
 }
 
+/* 밝은 화면 기준으로 디자인했다 (다크 모드 미지원) */
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -24,10 +25,14 @@
   --font-maplestory: "MaplestoryOTFBold", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Tailwind v4 는 border 기본색이 글자색이라, v3 기준(회색)으로 만든 UI 모양을 유지한다 */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
   }
 }
 

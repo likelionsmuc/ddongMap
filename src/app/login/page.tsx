@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
+
+import { Landing } from "@/features/auth/components/Landing";
 
 const ERROR_MESSAGE: Record<string, string> = {
   kakao: "카카오 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.",
@@ -8,30 +9,16 @@ const ERROR_MESSAGE: Record<string, string> = {
   config: "지금은 로그인을 사용할 수 없어요. 관리자에게 알려 주세요.",
 };
 
-/** 카카오 로그인 실패 시 돌아오는 화면 (/login?error=...) */
+/** 카카오 로그인 실패 시 돌아오는 화면 (/login?error=...). 첫 화면에 안내만 더한다 */
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-800 p-6">
-      <div className="w-full max-w-[360px] space-y-5 rounded-3xl bg-white p-6 text-center text-gray-900 shadow-2xl">
-        <div>
-          <div className="text-4xl">💩</div>
-          <h1 className="font-maplestory mt-1 text-2xl text-blue-600">먼쾌귀</h1>
-          <p className="text-[11px] text-gray-500">먼가 쾌변하는 귀여운 녀석들 • 상명대학교</p>
-        </div>
+    <Landing
+      error={
         <Suspense>
           <ErrorMessage searchParams={searchParams} />
         </Suspense>
-        <a
-          href="/api/auth/kakao?redirect=/"
-          className="block rounded-xl bg-[#FEE500] py-3 text-sm font-bold text-[#191919] transition hover:brightness-95"
-        >
-          카카오로 로그인
-        </a>
-        <Link href="/" className="block text-xs text-gray-400 hover:underline">
-          로그인 없이 둘러보기
-        </Link>
-      </div>
-    </div>
+      }
+    />
   );
 }
 
@@ -39,5 +26,12 @@ async function ErrorMessage({ searchParams }: Pick<PageProps<"/login">, "searchP
   const { error } = await searchParams;
   const message = typeof error === "string" ? ERROR_MESSAGE[error] : undefined;
   if (!message) return null;
-  return <p className="rounded-xl bg-rose-50 p-3 text-xs font-bold text-rose-600">{message}</p>;
+  return (
+    <p
+      role="alert"
+      className="mx-auto max-w-sm rounded-xl bg-white p-3 text-sm font-bold text-rose-600 shadow md:mx-0"
+    >
+      {message}
+    </p>
+  );
 }

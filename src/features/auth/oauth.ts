@@ -13,3 +13,13 @@ export const oauthCookieOptions = {
 /** 로그인 실패 시 보낼 화면 */
 export const loginErrorPath = (reason: "kakao" | "withdrawn" | "suspended" | "config") =>
   `/login?error=${reason}`;
+
+/** 처음 가입한 사용자를 돌려보낼 때 붙이는 표시. 화면이 보고 닉네임·성별 설정 창을 띄운 뒤 지운다 */
+export const WELCOME_PARAM = "welcome";
+
+/** "/map" → "/map?welcome=1", "/toilets/3?a=b#x" → "/toilets/3?a=b&welcome=1#x" */
+export function withWelcome(path: string): string {
+  const url = new URL(path, "http://local");
+  url.searchParams.set(WELCOME_PARAM, "1");
+  return url.pathname + url.search + url.hash;
+}

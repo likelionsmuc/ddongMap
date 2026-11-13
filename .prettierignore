@@ -5,3 +5,7 @@ package-lock.json
 next-env.d.ts
 drizzle/
 db/
+
+# Capacitor 가 만든 안드로이드 프로젝트
+mobile/android/
+mobile/www/server-url.js

@@ -1,10 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ddongMap",
-  description: "내 주변 화장실 지도",
+  title: { default: "똥지도", template: "%s | 똥지도" },
+  description: "상명대학교 캠퍼스 화장실 지도 — 별점·리뷰·실시간 제보·층별 커뮤니티",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2563eb",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

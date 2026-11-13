@@ -1,10 +1,13 @@
 import type { ToiletGender } from "@/db/schema";
 import { alreadyExists, badRequest, invalidState } from "@/lib/errors";
 
+import { floorRank } from "../map/campus";
 import { haversineMeters, type LatLng } from "../map/geo";
 
 /** 등록 핀이 건물에서 이보다 멀면 잘못 찍은 것으로 본다 */
 export const MAX_DISTANCE_FROM_BUILDING_M = 300;
+/** 새 건물을 만들 때 이보다 가까운 건물이 있으면 같은 건물을 또 만드는 것으로 본다 */
+export const MIN_GAP_BETWEEN_BUILDINGS_M = 30;
 
 export function floorLabel(floor: string) {
   return floor.startsWith("B") ? `지하 ${floor.slice(1)}층` : `${floor}층`;
@@ -21,17 +24,46 @@ export function toiletName(buildingName: string, floor: string, gender: ToiletGe
   return `${buildingName} ${floorLabel(floor)} ${GENDER_LABEL[gender]} 화장실`;
 }
 
-/** 등록 요청 위치 검증: 건물에 있는 층인지, 건물 근처인지 */
-export function assertRequestLocation(
-  building: LatLng & { floors: string[] },
-  request: LatLng & { floor: string },
+/**
+ * 기존 건물에 등록할 때: 찍은 위치가 그 건물 근처인지.
+ * 새 건물 이름이 이미 있는 건물과 같은데 멀리 있으면(byName) 다른 곳의 동명 건물이다 —
+ * 건물 이름은 유일해야 해서(uk_buildings_name) 이름을 바꿔 달라고 한다.
+ */
+export function assertNearBuilding(
+  building: LatLng & { id: number; name: string },
+  point: LatLng,
+  byName = false,
 ) {
-  if (!building.floors.includes(request.floor)) {
-    throw badRequest("그 건물에 없는 층이에요.");
+  if (haversineMeters(building, point) <= MAX_DISTANCE_FROM_BUILDING_M) return;
+  if (byName) {
+    throw alreadyExists(
+      `다른 곳에 '${building.name}' 건물이 이미 있어요. 동네·학교 이름을 붙여 조금 다르게 적어 주세요.`,
+      { buildingId: building.id },
+    );
   }
-  if (haversineMeters(building, request) > MAX_DISTANCE_FROM_BUILDING_M) {
-    throw badRequest("건물에서 너무 먼 위치예요. 핀 위치를 다시 확인해 주세요.");
+  throw badRequest("건물에서 너무 먼 위치예요. 핀 위치를 다시 확인해 주세요.");
+}
+
+/** 새 건물을 만들 때: 바로 옆에 이미 등록된 건물이 있으면 그 건물을 고르게 한다 */
+export function assertNoBuildingTooClose(
+  buildings: (LatLng & { id: number; name: string })[],
+  point: LatLng,
+) {
+  const close = buildings.find((b) => haversineMeters(b, point) < MIN_GAP_BETWEEN_BUILDINGS_M);
+  if (close) {
+    throw alreadyExists(`바로 옆에 '${close.name}'이 이미 있어요. 그 건물을 골라 주세요.`, {
+      buildingId: close.id,
+    });
   }
+}
+
+/**
+ * 층 목록에 등록하는 층을 넣은 새 목록 (아래층부터). 이미 있으면 null.
+ * 사용자가 만든 건물은 처음에 층 정보가 없어서 등록되는 층으로 채워 간다.
+ */
+export function withFloor(floors: string[], floor: string): string[] | null {
+  if (floors.includes(floor)) return null;
+  return [...floors, floor].sort((a, b) => floorRank(a) - floorRank(b));
 }
 
 export function assertNoDuplicateToilet(existingId: number | null) {

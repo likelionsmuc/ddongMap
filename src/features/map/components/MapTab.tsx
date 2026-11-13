@@ -26,9 +26,10 @@ export function MapTab({
   const showKakao = publicEnv.kakaoMapKey !== "" && !kakaoFailed;
 
   return (
-    <div className="flex h-full flex-col">
-      {/* 상단 50% 지도 */}
-      <div className="relative flex h-1/2 items-center justify-center overflow-hidden border-b border-gray-300 bg-slate-200">
+    // 휴대폰: 위 지도 + 아래 목록 / 넓은 화면: 왼쪽 목록 + 오른쪽 큰 지도
+    <div className="flex h-full flex-col md:flex-row-reverse">
+      {/* isolate: 카카오맵 내부 z-index 가 헤더·시트 위로 올라오지 않게 가둔다 */}
+      <div className="relative isolate flex h-[45%] shrink-0 items-center justify-center overflow-hidden border-b border-gray-300 bg-slate-200 md:h-full md:flex-1 md:border-b-0">
         {showKakao ? (
           <KakaoMap
             appKey={publicEnv.kakaoMapKey}
@@ -46,8 +47,8 @@ export function MapTab({
         </div>
       </div>
 
-      {/* 하단 50% 건물 목록 */}
-      <div className="flex h-1/2 flex-col bg-gray-50">
+      {/* 건물 목록 */}
+      <div className="flex min-h-0 flex-1 flex-col bg-gray-50 md:w-[380px] md:flex-none md:border-r md:border-gray-200 lg:w-[420px]">
         <div className="flex shrink-0 items-center justify-between border-b bg-white p-3">
           <h2 className="flex items-center gap-1 text-sm font-bold text-gray-800">
             🏢 캠퍼스 화장실 목록{" "}

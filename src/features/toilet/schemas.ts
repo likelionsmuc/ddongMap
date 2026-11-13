@@ -56,17 +56,32 @@ export const confirmSuppliesSchema = z
   });
 export type ConfirmSuppliesInput = z.input<typeof confirmSuppliesSchema>;
 
-export const requestToiletSchema = z.object({
-  buildingId: idSchema,
-  floor: floorSchema,
-  gender: z.enum(TOILET_GENDERS),
-  latitude: latitudeSchema,
-  longitude: longitudeSchema,
-  locationNote: optionalText(100),
-  hasBidet: z.boolean().default(false),
-  stallCount: z.number().int().min(1).max(30).optional(),
-});
+/**
+ * 지도에서 찍은 위치(latitude/longitude)로 등록한다.
+ * 이미 있는 건물이면 buildingId, 목록에 없는 건물이면 newBuildingName — 둘 중 하나만.
+ */
+export const requestToiletSchema = z
+  .object({
+    buildingId: idSchema.optional(),
+    newBuildingName: trimmedText(2, 50).optional(),
+    floor: floorSchema,
+    gender: z.enum(TOILET_GENDERS),
+    latitude: latitudeSchema,
+    longitude: longitudeSchema,
+    /** 자동으로 채운 주소를 사용자가 고친 값. 없으면 서버가 좌표로 조회한 주소를 쓴다 */
+    address: optionalText(255),
+    locationNote: optionalText(100),
+    hasBidet: z.boolean().default(false),
+    stallCount: z.number().int().min(1).max(30).optional(),
+  })
+  .refine((v) => (v.buildingId === undefined) !== (v.newBuildingName === undefined), {
+    message: "건물을 고르거나 새 건물 이름을 적어 주세요.",
+    path: ["buildingId"],
+  });
 export type RequestToiletInput = z.input<typeof requestToiletSchema>;
+
+/** 등록 화면에서 핀을 옮길 때 주소·건물 이름 추천 조회 */
+export const placeLookupSchema = z.object({ lat: latitudeSchema, lng: longitudeSchema });
 
 export const reviewToiletRequestSchema = z.discriminatedUnion("decision", [
   z.object({ toiletId: idSchema, decision: z.literal("APPROVE") }),

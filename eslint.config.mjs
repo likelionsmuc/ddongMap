@@ -17,7 +17,15 @@ const eslintConfig = defineConfig([
   },
   // 포맷 관련 규칙은 Prettier 에 맡긴다 (항상 마지막에 둘 것)
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "drizzle/**"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "drizzle/**",
+    // Capacitor 가 만든 안드로이드 프로젝트 (mobile/ 은 Next 와 별도 패키지)
+    "mobile/android/**",
+  ]),
 ]);
 
 export default eslintConfig;

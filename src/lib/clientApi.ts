@@ -45,20 +45,43 @@ type ApiState<T> = { url: string | null; data?: T; error?: ApiError };
  * mutate 는 서버 응답(Server Action 결과)으로 화면을 바로 고칠 때 쓴다.
  */
 export function useApi<T>(url: string | null) {
+  return useLoader<T>(url, getJson);
+}
+
+// URLSearchParams 는 공백을 + 로 바꾸므로 url 안에 공백이 없다
+const URL_SEPARATOR = " ";
+
+/** 여러 GET 목록을 한꺼번에 받아 이어 붙인다. 하나라도 실패하면 error */
+async function getJsonAll<T>(key: string): Promise<T> {
+  const lists = await Promise.all(key.split(URL_SEPARATOR).map((url) => getJson<unknown[]>(url)));
+  return lists.flat() as T;
+}
+
+/** useApi 와 같지만 여러 url 의 목록 응답을 합친다 (빈 배열이면 요청 없이 빈 목록) */
+export function useApiAll<T>(urls: string[] | null) {
+  const result = useLoader<T[]>(
+    urls && urls.length > 0 ? urls.join(URL_SEPARATOR) : null,
+    getJsonAll,
+  );
+  return urls?.length === 0 ? { ...result, data: [] as T[], loading: false } : result;
+}
+
+/** key(보통 url) 가 바뀔 때마다 load(key) 를 다시 부른다. load 는 모듈 함수처럼 바뀌지 않는 것만 */
+function useLoader<T>(url: string | null, load: <R>(key: string) => Promise<R>) {
   const [state, setState] = useState<ApiState<T>>({ url: null });
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (!url) return;
     let cancelled = false;
-    getJson<T>(url).then(
+    load<T>(url).then(
       (data) => !cancelled && setState({ url, data }),
       (error) => !cancelled && setState({ url, error: toApiError(error) }),
     );
     return () => {
       cancelled = true;
     };
-  }, [url, version]);
+  }, [url, version, load]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const mutate = useCallback(

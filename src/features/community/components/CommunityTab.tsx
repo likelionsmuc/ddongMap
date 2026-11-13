@@ -30,7 +30,7 @@ export function CommunityTab({
   return (
     <div className="flex h-full flex-col space-y-3 p-4">
       <div className="border-b pb-2">
-        <h2 className="text-lg font-bold text-gray-900">💬 먼쾌귀 익명 커뮤니티</h2>
+        <h2 className="text-lg font-bold text-gray-900">💬 똥지도 익명 커뮤니티</h2>
         <p className="text-[11px] text-gray-500">
           건물별, 층별, 남녀 화장실 정보를 자유롭게 공유하세요!
         </p>
@@ -51,7 +51,7 @@ export function CommunityTab({
                   setBuildingId(Number(e.target.value));
                   setFloor(null);
                 }}
-                className="rounded border border-blue-200 bg-white p-1.5 text-[11px]"
+                className="rounded border border-blue-200 bg-white p-1.5 text-[11px] md:p-2 md:text-sm"
               >
                 {withFloors.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -63,7 +63,7 @@ export function CommunityTab({
                 aria-label="층"
                 value={currentFloor}
                 onChange={(e) => setFloor(e.target.value)}
-                className="rounded border border-blue-200 bg-white p-1.5 text-[11px]"
+                className="rounded border border-blue-200 bg-white p-1.5 text-[11px] md:p-2 md:text-sm"
               >
                 {building.floors.map((f) => (
                   <option key={f} value={f}>
@@ -72,7 +72,7 @@ export function CommunityTab({
                 ))}
               </select>
               {/* 다른 성별 게시판은 볼 수 없어서 고르는 대신 표시만 한다 */}
-              <span className="flex items-center justify-center rounded border border-blue-200 bg-white p-1.5 text-[11px] font-bold text-blue-700">
+              <span className="flex items-center justify-center rounded border border-blue-200 bg-white p-1.5 text-[11px] font-bold text-blue-700 md:text-sm">
                 {me?.gender ? `${GENDER_LABEL[me.gender]} 게시판` : "성별 게시판"}
               </span>
             </div>

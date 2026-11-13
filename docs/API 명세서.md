@@ -123,44 +123,46 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 
 ## 2. API 목록 한눈에 보기
 
-| #   | 기능              | 메서드 | 경로 / 함수                                   | 로그인   | 비고                     |
-| --- | ----------------- | ------ | --------------------------------------------- | -------- | ------------------------ |
-| 1   | 인증              | GET    | `/api/auth/kakao`                             | -        | 카카오 로그인 시작       |
-| 2   | 인증              | GET    | `/api/auth/kakao/callback`                    | -        | 세션 쿠키 발급           |
-| 3   | 인증              | ACTION | `logout()`                                    | ✅       |                          |
-| 4   | 인증              | GET    | `/api/me`                                     | ✅       | 내 계정 (본인만)         |
-| 5   | 인증              | ACTION | `setMyGender()`                               | ✅       | 성별 최초 1회 설정       |
-| 6   | 지도              | GET    | `/api/buildings`                              | -        | 건물·층 목록             |
-| 7   | 지도              | GET    | `/api/toilets`                                | -        | **기존 API 확장**        |
-| 8   | 지도              | GET    | `/api/toilets/nearby`                         | -        | 거리순                   |
-| 9   | 상세              | GET    | `/api/toilets/{toiletId}`                     | -        |                          |
-| 10  | 상세              | ACTION | `confirmSupplies()`                           | ✅       | "지금 확인했어요"        |
-| 11  | 등록              | ACTION | `requestToilet()`                             | ✅       | 등록 요청 (검수 대기)    |
-| 12  | 등록              | GET    | `/api/me/toilet-requests`                     | ✅       | 내 등록 요청 목록        |
-| 13  | 등록 (관리자)     | GET    | `/api/admin/toilets?status=PENDING`           | ✅ ADMIN | 검수 대기 목록           |
-| 14  | 등록 (관리자)     | ACTION | `reviewToiletRequest()`                       | ✅ ADMIN | 승인 / 반려              |
-| 15  | 리뷰              | GET    | `/api/toilets/{toiletId}/reviews`             | -        |                          |
-| 16  | 리뷰              | ACTION | `upsertReview()`                              | ✅       | 1인 1리뷰, 수정 가능     |
-| 17  | 리뷰              | ACTION | `deleteReview()`                              | ✅       | 본인/관리자              |
-| 18  | 커뮤니티          | GET    | `/api/communities`                            | ✅       | 내 성별의 층 게시판 목록 |
-| 19  | 커뮤니티          | GET    | `/api/communities/{buildingId}/{floor}/posts` | ✅       | 층 게시판 글 목록        |
-| 20  | 커뮤니티          | GET    | `/api/posts/{postId}`                         | ✅       | 댓글 포함                |
-| 21  | 커뮤니티          | ACTION | `createPost()`                                | ✅       |                          |
-| 22  | 커뮤니티          | ACTION | `deletePost()`                                | ✅       | 본인/관리자              |
-| 23  | 커뮤니티          | ACTION | `createComment()`                             | ✅       |                          |
-| 24  | 커뮤니티          | ACTION | `deleteComment()`                             | ✅       | 본인/관리자              |
-| 25  | 커뮤니티          | ACTION | `toggleLike()`                                | ✅       | 공감                     |
-| 26  | 커뮤니티          | ACTION | `flagContent()`                               | ✅       | 게시글/댓글 신고         |
-| 27  | 제보              | GET    | `/api/toilets/{toiletId}/reports`             | -        |                          |
-| 28  | 제보              | ACTION | `createReport()`                              | ✅       | 3초 제보                 |
-| 29  | 제보              | ACTION | `confirmReportResolved()`                     | ✅       | 이용자 해결 확인         |
-| 30  | 제보 (관리자)     | ACTION | `updateReportStatus()`                        | ✅ ADMIN |                          |
-| 31  | 인증              | ACTION | `withdraw()`                                  | ✅       | 회원 탈퇴                |
-| 32  | 인증 (관리자)     | GET    | `/api/admin/users`                            | ✅ ADMIN | 사용자 목록              |
-| 33  | 인증 (관리자)     | ACTION | `suspendUser()` / `unsuspendUser()`           | ✅ ADMIN | 정지 / 해제              |
-| 34  | 커뮤니티 (관리자) | GET    | `/api/admin/blinded`                          | ✅ ADMIN | 블라인드 검토 목록       |
-| 35  | 커뮤니티 (관리자) | ACTION | `moderateContent()`                           | ✅ ADMIN | 블라인드 해제 / 삭제     |
-| 36  | 제보 (관리자)     | GET    | `/api/admin/reports`                          | ✅ ADMIN | 전체 제보 처리 목록      |
+| #    | 기능              | 메서드 | 경로 / 함수                                   | 로그인   | 비고                     |
+| ---- | ----------------- | ------ | --------------------------------------------- | -------- | ------------------------ |
+| 1    | 인증              | GET    | `/api/auth/kakao`                             | -        | 카카오 로그인 시작       |
+| 2    | 인증              | GET    | `/api/auth/kakao/callback`                    | -        | 세션 쿠키 발급           |
+| 3    | 인증              | ACTION | `logout()`                                    | ✅       |                          |
+| 4    | 인증              | GET    | `/api/me`                                     | ✅       | 내 계정 (본인만)         |
+| 5    | 인증              | ACTION | `setMyGender()`                               | ✅       | 성별 최초 1회 설정       |
+| 5-1  | 인증              | ACTION | `updateMyProfile()`                           | ✅       | 닉네임 (+ 성별 최초)     |
+| 6    | 지도              | GET    | `/api/buildings`                              | -        | 건물·층 목록             |
+| 7    | 지도              | GET    | `/api/toilets`                                | -        | **기존 API 확장**        |
+| 8    | 지도              | GET    | `/api/toilets/nearby`                         | -        | 거리순                   |
+| 9    | 상세              | GET    | `/api/toilets/{toiletId}`                     | -        |                          |
+| 10   | 상세              | ACTION | `confirmSupplies()`                           | ✅       | "지금 확인했어요"        |
+| 11   | 등록              | ACTION | `requestToilet()`                             | ✅       | 등록 (바로 지도 노출)    |
+| 11-1 | 등록              | GET    | `/api/places`                                 | ✅       | 핀 주소·건물 이름 추천   |
+| 12   | 등록              | GET    | `/api/me/toilet-requests`                     | ✅       | 내 등록 요청 목록        |
+| 13   | 등록 (관리자)     | GET    | `/api/admin/toilets?status=PENDING`           | ✅ ADMIN | 검수 대기 목록           |
+| 14   | 등록 (관리자)     | ACTION | `reviewToiletRequest()`                       | ✅ ADMIN | 승인 / 반려              |
+| 15   | 리뷰              | GET    | `/api/toilets/{toiletId}/reviews`             | -        |                          |
+| 16   | 리뷰              | ACTION | `upsertReview()`                              | ✅       | 1인 1리뷰, 수정 가능     |
+| 17   | 리뷰              | ACTION | `deleteReview()`                              | ✅       | 본인/관리자              |
+| 18   | 커뮤니티          | GET    | `/api/communities`                            | ✅       | 내 성별의 층 게시판 목록 |
+| 19   | 커뮤니티          | GET    | `/api/communities/{buildingId}/{floor}/posts` | ✅       | 층 게시판 글 목록        |
+| 20   | 커뮤니티          | GET    | `/api/posts/{postId}`                         | ✅       | 댓글 포함                |
+| 21   | 커뮤니티          | ACTION | `createPost()`                                | ✅       |                          |
+| 22   | 커뮤니티          | ACTION | `deletePost()`                                | ✅       | 본인/관리자              |
+| 23   | 커뮤니티          | ACTION | `createComment()`                             | ✅       |                          |
+| 24   | 커뮤니티          | ACTION | `deleteComment()`                             | ✅       | 본인/관리자              |
+| 25   | 커뮤니티          | ACTION | `toggleLike()`                                | ✅       | 공감                     |
+| 26   | 커뮤니티          | ACTION | `flagContent()`                               | ✅       | 게시글/댓글 신고         |
+| 27   | 제보              | GET    | `/api/toilets/{toiletId}/reports`             | -        |                          |
+| 28   | 제보              | ACTION | `createReport()`                              | ✅       | 3초 제보                 |
+| 29   | 제보              | ACTION | `confirmReportResolved()`                     | ✅       | 이용자 해결 확인         |
+| 30   | 제보 (관리자)     | ACTION | `updateReportStatus()`                        | ✅ ADMIN |                          |
+| 31   | 인증              | ACTION | `withdraw()`                                  | ✅       | 회원 탈퇴                |
+| 32   | 인증 (관리자)     | GET    | `/api/admin/users`                            | ✅ ADMIN | 사용자 목록              |
+| 33   | 인증 (관리자)     | ACTION | `suspendUser()` / `unsuspendUser()`           | ✅ ADMIN | 정지 / 해제              |
+| 34   | 커뮤니티 (관리자) | GET    | `/api/admin/blinded`                          | ✅ ADMIN | 블라인드 검토 목록       |
+| 35   | 커뮤니티 (관리자) | ACTION | `moderateContent()`                           | ✅ ADMIN | 블라인드 해제 / 삭제     |
+| 36   | 제보 (관리자)     | GET    | `/api/admin/reports`                          | ✅ ADMIN | 전체 제보 처리 목록      |
 
 ---
 
@@ -183,6 +185,8 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 - `state` 값이 다르거나 `code` 가 없으면 `/login?error=kakao` 로 302.
 - 탈퇴(`deleted_at`)한 계정이 다시 로그인하면 새 계정으로 취급하지 않고 `/login?error=withdrawn` 로 보낸다 → [12. 결정 필요 사항](#12-결정-필요-사항) 7번.
 - 관리자가 정지(`suspended_at`)한 계정은 `/login?error=suspended` 로 보낸다 (세션 발급 안 함).
+- **처음 가입한 경우** 돌아갈 경로에 `?welcome=1` 을 붙인다. 화면은 이것을 보고 닉네임·성별 설정 창(3-5-1)을 띄운 뒤 주소에서 지운다.
+- 닉네임은 가입할 때만 카카오 값으로 채운다. 다시 로그인해도 사용자가 바꾼 닉네임을 덮어쓰지 않는다 (프로필 사진만 갱신).
 
 ### 3-3. `ACTION logout()`
 
@@ -196,7 +200,7 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 { "id": 7, "nickname": "카카오닉네임", "role": "USER", "gender": "FEMALE" }
 ```
 
-- `gender` 가 `null` 이면 프론트에서 성별 선택 화면을 띄운다.
+- `gender` 가 `null` 이면 프론트에서 닉네임·성별 설정 창(3-5-1)을 띄운다. "나중에" 를 누르면 그 방문 동안은 다시 띄우지 않는다.
 
 | 에러 | 상황                                 |
 | ---- | ------------------------------------ |
@@ -215,6 +219,25 @@ export const CONTENT_FLAG_REASONS = ["ABUSE", "PERSONAL_INFO", "SPAM", "ETC"] as
 반환: 3-4 형식.
 
 - **처음 한 번만** 설정할 수 있다. 이미 설정돼 있으면 같은 값이어도 `409 ALREADY_EXISTS` (변경은 관리자 문의).
+
+### 3-5-1. `ACTION updateMyProfile(input)` — 닉네임 (+ 성별 최초 설정)
+
+대응 REST: `PATCH /api/me`
+
+첫 로그인 설정 창과 "내 정보" 의 닉네임 변경에서 쓴다.
+
+```ts
+{
+  nickname: string; // 앞뒤 공백 제거 후 2~20자. 언제든 바꿀 수 있다
+  gender?: "MALE" | "FEMALE"; // 아직 없을 때만. 이미 있으면 보내지 않거나 같은 값만
+}
+```
+
+반환: 3-4 형식.
+
+- 닉네임은 본인에게만 보인다 (리뷰·커뮤니티는 익명이라 닉네임을 내보내지 않는다). 중복 검사는 하지 않는다.
+- 욕설·개인정보가 들어가면 `422 CONTENT_BLOCKED`, `"탈퇴한 사용자"` 는 `400`.
+- 이미 정해진 성별과 다른 값을 보내면 `409 ALREADY_EXISTS`. 동시 요청으로 성별이 먼저 정해졌으면 닉네임도 바꾸지 않고 `409`.
 
 ### 3-6. `ACTION withdraw(input)` — 회원 탈퇴
 
@@ -436,41 +459,68 @@ unsuspendUser({ userId: number })
 
 ## 6. 화장실 등록
 
-> 이용자는 등록을 **요청**만 한다. 관리자가 승인해야 지도에 보인다 (`status: PENDING → ACTIVE`). 기존 스키마의 `source: USER`, `created_by` 를 그대로 쓴다.
+> **MVP: 검수 없이 바로 등록한다** (`status: ACTIVE`, 등록 즉시 지도에 보임). 기존 스키마의 `source: USER`, `created_by` 를 그대로 쓴다. 관리자 검수 API(6-3 이후)는 남겨 두었지만 MVP 화면에서는 쓰지 않는다.
 
-### 6-1. `ACTION requestToilet(input)` — 등록 요청
+### 6-1. `ACTION requestToilet(input)` — 등록
 
 대응 REST: `POST /api/toilets`
 
+등록 화면은 배달 앱처럼 **가운데 핀을 고정하고 지도를 끌어서** 화장실 위치를 맞춘다. 처음 위치는 내 위치, 없으면 기본 위치(상명대 천안캠퍼스)다. **지역 제한은 없다.**
+핀 근처(80m) 건물을 고르거나, 목록에 없으면 새 건물 이름을 적는다. 주소와 건물 이름은 6-1-1 로 **자동으로 채우고 사용자가 고칠 수 있다.** 층은 숫자로 적고 "지하" 를 체크하면 지하층이다.
+
+**빠른 추가:** 지도에서 건물 상세를 열면 층·구분만 골라 같은 건물에 화장실을 더할 수 있다. 이때는 `buildingId` + 건물 좌표를 그대로 보낸다 (주소 칸 없음).
+
 ```ts
 {
-  buildingId: number;
-  floor: string; // "B1", "2" …
+  buildingId?: number; // 이미 있는 건물
+  newBuildingName?: string; // 목록에 없는 건물 (2~50자) — buildingId 와 둘 중 하나만
+  floor: string; // "B1"~"B9", "1"~"99"
   gender: "MALE" | "FEMALE" | "ACCESSIBLE";
-  latitude: number;
+  latitude: number; // 핀 위치
   longitude: number;
+  address?: string; // 0~255자. 사용자가 자동 주소를 고친 경우만 보낸다
   locationNote?: string; // 0~100자
   hasBidet?: boolean;
   stallCount?: number; // 1~30
 }
 ```
 
-반환: `{ id: number; status: "PENDING" }`
+반환: `{ id: number; buildingId: number; status: "ACTIVE" }`
 
-**엣지 케이스**
+**처리 규칙**
 
-- `floor` 가 그 건물의 `floors` 에 없으면 `400`.
-- 좌표가 건물 위치에서 **300m 넘게** 떨어져 있으면 `400` (잘못 찍은 핀 방지).
+- `newBuildingName` 과 같은 이름의 건물이 이미 있으면 새로 만들지 않고 그 건물에 등록한다. 단 그 건물이 핀에서 **300m 넘게** 떨어져 있으면 다른 곳의 같은 이름 건물이므로 `409` (`details.buildingId`) — 동네·학교 이름을 붙여 다르게 적게 한다 (건물 이름은 전체에서 유일).
+- 새 건물은 핀 위치에 만든다. 단, 핀 **30m 안에 다른 건물**이 있으면 `409` (`details.buildingId` — 그 건물을 고르게 한다).
+- 기존 건물이면 핀이 건물에서 **300m 넘게** 떨어져 있을 때 `400` (잘못 찍은 핀 방지).
+- 건물 `floors` 에 없는 층이면 등록하면서 층 목록에 추가한다 (아래층부터 정렬).
+- 주소(`road_address`, `lot_address`)는 서버가 핀 좌표로 카카오 로컬 API 에 조회해 저장한다 (실패하면 null). `address` 를 보냈으면 그 값을 `road_address` 자리에 저장한다.
 - 같은 건물·층·성별 화장실이 이미 `ACTIVE` 또는 `PENDING` 이면 `409 ALREADY_EXISTS` (`details.toiletId` 에 기존 ID).
-- 한 사람이 동시에 가질 수 있는 `PENDING` 요청은 5개까지 (`429`).
+- 한 사람이 24시간 동안 등록할 수 있는 화장실은 5개까지 (`429`).
 
-| 에러 | 상황                                   |
-| ---- | -------------------------------------- |
-| 400  | 검증 실패 / 없는 층 / 건물에서 너무 멂 |
-| 401  | 비로그인                               |
-| 404  | 건물 없음                              |
-| 409  | 같은 위치 화장실 이미 있음             |
-| 429  | 대기 중 요청 5개 초과                  |
+| 에러 | 상황                                                     |
+| ---- | -------------------------------------------------------- |
+| 400  | 검증 실패 / 건물에서 너무 멂                             |
+| 401  | 비로그인                                                 |
+| 404  | `buildingId` 건물 없음                                   |
+| 409  | 같은 위치 화장실 이미 있음 / 새 건물 바로 옆에 건물 있음 |
+| 409  | 같은 이름 건물이 다른 곳(300m 밖)에 있음                 |
+| 429  | 24시간 안에 5개 넘게 등록                                |
+
+### 6-1-1. `GET /api/places?lat=..&lng=..` — 핀 위치 주소 + 건물 이름 추천
+
+등록 화면에서 지도가 멈추면(0.5초 뒤) 호출한다. 로그인 필요, 좌표가 잘못되면 `400`. 좌표는 조회에만 쓰고 저장하지 않는다.
+
+```ts
+{
+  roadAddress: string | null;
+  lotAddress: string | null;
+  suggestions: string[]; // 건물 이름 추천, 가까운 순 최대 5개 (첫 번째 값을 이름 칸에 미리 채운다)
+}
+```
+
+- 이름 추천: 좌표→주소 결과의 `building_name` 이 캠퍼스·단지처럼 큰 곳 이름이면(예: "상명대학교천안캠퍼스") 그 이름(과 "OO대학교")으로 핀 80m 안 장소를 검색해, 그 이름 뒤에 붙은 "…관/홀/센터/동/빌딩…" 건물 이름을 뽑는다 (예: "한누리관"). 못 찾으면 `building_name` 자체(예: "천안역"), 그것도 없으면 빈 배열.
+
+- 서버 환경변수 `KAKAO_REST_API_KEY` 로 카카오 로컬 API(`coord2address`, `search/keyword`)를 부른다. 키가 없거나 카카오가 실패하면 빈 값으로 응답한다 (등록은 계속 가능).
 
 ### 6-2. `GET /api/me/toilet-requests` — 내 등록 요청
 
@@ -960,7 +1010,7 @@ unsuspendUser({ userId: number })
 | 동작           | 한도                                       |
 | -------------- | ------------------------------------------ |
 | 비품 확인      | 같은 화장실 5분 1회                        |
-| 등록 요청      | 대기 중 5개                                |
+| 화장실 등록    | 24시간 5개                                 |
 | 리뷰 작성·수정 | 1분 5회                                    |
 | 게시글         | 10분 5개                                   |
 | 댓글           | 1분 10개                                   |

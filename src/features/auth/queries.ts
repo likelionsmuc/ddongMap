@@ -28,8 +28,17 @@ export async function setUserGenderIfEmpty(userId: number, gender: UserGender): 
   return result.affectedRows === 1;
 }
 
+/** 닉네임 변경. 탈퇴한 사용자는 바꿀 수 없다 */
+export async function setUserNickname(userId: number, nickname: string) {
+  await getDb()
+    .update(users)
+    .set({ nickname })
+    .where(and(eq(users.id, userId), isNull(users.deletedAt)));
+}
+
+/** isNew: 이번에 처음 가입했다 → 첫 화면에서 닉네임·성별을 정하게 한다 */
 export type KakaoLoginResult =
-  { kind: "ok"; userId: number } | { kind: "withdrawn" } | { kind: "suspended" };
+  { kind: "ok"; userId: number; isNew: boolean } | { kind: "withdrawn" } | { kind: "suspended" };
 
 /** 카카오 프로필로 가입 또는 로그인 */
 export async function loginWithKakao(profile: KakaoProfile): Promise<KakaoLoginResult> {
@@ -49,15 +58,15 @@ export async function loginWithKakao(profile: KakaoProfile): Promise<KakaoLoginR
   if (decision.kind === "withdrawn" || decision.kind === "suspended") return decision;
 
   if (decision.kind === "existing") {
+    // 닉네임은 사용자가 직접 바꿀 수 있으므로 다시 로그인해도 카카오 값으로 덮어쓰지 않는다
     await db
       .update(users)
       .set({
-        nickname: profile.nickname,
         profileImageUrl: profile.profileImageUrl,
         ...(decision.setGender ? { gender: decision.setGender } : {}),
       })
       .where(eq(users.id, decision.userId));
-    return { kind: "ok", userId: decision.userId };
+    return { kind: "ok", userId: decision.userId, isNew: false };
   }
 
   // 같은 카카오 계정으로 동시에 두 번 로그인하면 유니크 인덱스(uk_users_provider)에 걸린다 → 다시 조회
@@ -69,7 +78,7 @@ export async function loginWithKakao(profile: KakaoProfile): Promise<KakaoLoginR
       profileImageUrl: profile.profileImageUrl,
       gender: decision.gender,
     });
-    return { kind: "ok", userId: inserted.insertId };
+    return { kind: "ok", userId: inserted.insertId, isNew: true };
   } catch (error) {
     if (!isDuplicateKeyError(error)) throw error;
     const [row] = await db
@@ -77,7 +86,7 @@ export async function loginWithKakao(profile: KakaoProfile): Promise<KakaoLoginR
       .from(users)
       .where(and(eq(users.provider, "KAKAO"), eq(users.providerId, profile.providerId)))
       .limit(1);
-    if (row) return { kind: "ok", userId: row.id };
+    if (row) return { kind: "ok", userId: row.id, isNew: true };
     throw error;
   }
 }

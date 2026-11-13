@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">똥지도</string>
+    <string name="title_activity_main">똥지도</string>
+    <string name="package_name">kr.ac.smu.ddongmap</string>
+    <string name="custom_url_scheme">kr.ac.smu.ddongmap</string>
+</resources>

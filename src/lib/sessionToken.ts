@@ -4,6 +4,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * 세션 토큰: "<userId>.<만료 epoch 초>.<HMAC-SHA256 서명>"
  * DB 세션 테이블 없이 쿠키 하나로 로그인 상태를 유지한다. 서명으로 위조를 막고, 탈퇴 여부는 매 요청 DB 에서 다시 확인한다.
  */
+/** 로그인 쿠키 이름. proxy 에서도 읽으므로 DB 를 끌어오지 않는 이 파일에 둔다 */
+export const SESSION_COOKIE = "ddm_session";
+
 export const SESSION_MAX_AGE_SEC = 30 * 24 * 60 * 60;
 
 function sign(payload: string, secret: string) {

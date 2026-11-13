@@ -1,7 +1,8 @@
 "use server";
 
 import { requireAdmin, requireUser } from "@/features/auth/session";
-import { findBuildingById } from "@/features/map/queries";
+import { lookupPlace } from "@/features/map/kakaoLocal";
+import { findBuildingById, findBuildingByName, listBuildings } from "@/features/map/queries";
 import { addResolveVote, findOpenReportIds, recomputeSignals } from "@/features/report/queries";
 import { SUPPLY_REPORT_TYPES } from "@/features/report/rules";
 import { runAction, type ActionResult } from "@/lib/action";
@@ -14,15 +15,22 @@ import type { ReportType } from "@/db/schema";
 import type { Supplies } from "./detail";
 import {
   applyToiletReview,
-  countPendingRequestsByUser,
+  countToiletsCreatedSince,
   countSupplyChecksSince,
   findActiveToiletBasic,
   findToiletAtLocation,
   findToiletDetail,
-  insertToiletRequest,
+  insertUserToilet,
   saveSupplyCheck,
+  type BuildingTarget,
 } from "./queries";
-import { assertNoDuplicateToilet, assertRequestLocation, toiletName } from "./registration";
+import {
+  assertNearBuilding,
+  assertNoBuildingTooClose,
+  assertNoDuplicateToilet,
+  toiletName,
+  withFloor,
+} from "./registration";
 import {
   confirmSuppliesSchema,
   requestToiletSchema,
@@ -77,34 +85,66 @@ export async function confirmSupplies(
   });
 }
 
-/** 화장실 등록 요청 (API 명세서 6-1). 관리자 승인 전까지 지도에 보이지 않는다 */
+/**
+ * 화장실 등록 (API 명세서 6-1). MVP 에서는 검수 없이 바로 지도에 노출한다.
+ * 지도에서 찍은 위치로 등록하고, 목록에 없는 건물이면 그 위치에 건물도 함께 만든다.
+ */
 export async function requestToilet(
   input: RequestToiletInput,
-): Promise<ActionResult<{ id: number; status: "PENDING" }>> {
+): Promise<ActionResult<{ id: number; buildingId: number; status: "ACTIVE" }>> {
   return runAction(requestToiletSchema, input, async (data) => {
     const user = await requireUser();
-    const building = await findBuildingById(data.buildingId);
-    if (!building) throw notFound("건물을 찾을 수 없습니다.");
-    assertRequestLocation(building, data);
+    const point = { latitude: data.latitude, longitude: data.longitude };
     assertCleanContent(data.locationNote);
-    assertNoDuplicateToilet(
-      await findToiletAtLocation(data.buildingId, data.floor, data.gender, ["ACTIVE", "PENDING"]),
-    );
-    assertUnderLimit(await countPendingRequestsByUser(user.id), RATE_LIMITS.pendingToiletRequests);
+    assertCleanContent(data.address);
 
-    const id = await insertToiletRequest({
-      name: toiletName(building.name, data.floor, data.gender),
-      buildingId: data.buildingId,
+    // 새 건물이라고 했어도 같은 이름이 있으면 그 건물에 붙인다
+    const building =
+      data.buildingId !== undefined
+        ? await findBuildingById(data.buildingId)
+        : await findBuildingByName(data.newBuildingName!);
+    if (data.buildingId !== undefined && !building) throw notFound("건물을 찾을 수 없습니다.");
+
+    let target: BuildingTarget;
+    if (building) {
+      assertNearBuilding(building, point, data.buildingId === undefined);
+      assertNoDuplicateToilet(
+        await findToiletAtLocation(building.id, data.floor, data.gender, ["ACTIVE", "PENDING"]),
+      );
+      target = {
+        kind: "existing",
+        id: building.id,
+        floors: withFloor(building.floors, data.floor),
+      };
+    } else {
+      assertCleanContent(data.newBuildingName);
+      assertNoBuildingTooClose(await listBuildings(), point);
+      target = { kind: "new", name: data.newBuildingName!, ...point, floors: [data.floor] };
+    }
+
+    // 검수가 없으니 하루 등록 수로 도배를 막는다
+    const now = new Date();
+    assertUnderLimit(
+      await countToiletsCreatedSince(user.id, windowStart(RATE_LIMITS.toiletRegister, now)),
+      RATE_LIMITS.toiletRegister,
+    );
+
+    // 주소는 서버가 좌표로 조회한 값이 기본. 사용자가 고쳤으면 그 값을 도로명 주소 자리에 둔다
+    const place = await lookupPlace(point);
+    const edited = data.address !== null && data.address !== place.lotAddress;
+    const { id, buildingId } = await insertUserToilet(target, {
+      name: toiletName(building?.name ?? data.newBuildingName!, data.floor, data.gender),
       floor: data.floor,
       gender: data.gender,
-      latitude: data.latitude,
-      longitude: data.longitude,
+      ...point,
+      roadAddress: edited ? data.address : place.roadAddress,
+      lotAddress: place.lotAddress,
       locationNote: data.locationNote,
       hasBidet: data.hasBidet,
       stallCount: data.stallCount ?? null,
       createdBy: user.id,
     });
-    return { id, status: "PENDING" as const };
+    return { id, buildingId, status: "ACTIVE" as const };
   });
 }
 

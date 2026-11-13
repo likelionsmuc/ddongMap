@@ -27,7 +27,7 @@ const SIGNAL_ORDER: SignalLevel[] = ["GREEN", "YELLOW", "ORANGE", "RED"];
 const GENDER_ORDER: ToiletGender[] = ["FEMALE", "MALE", "ACCESSIBLE"];
 
 /** "B2" → -2, "3" → 3 (지하가 먼저 오도록) */
-const floorRank = (floor: string | null) =>
+export const floorRank = (floor: string | null) =>
   floor === null
     ? Number.MAX_SAFE_INTEGER
     : floor.startsWith("B")
@@ -109,9 +109,39 @@ export function campusBounds(buildings: LatLng[], marginDeg = 0.003, maxSpanDeg 
   return { swLat, swLng, neLat, neLng };
 }
 
+/**
+ * 화장실 조회 영역 목록. 건물이 여러 지역(예: 천안·서울)에 흩어지면 한 영역이 API 제한(0.5도)을
+ * 넘으므로, 제한 안에 들어오는 건물끼리 묶어 영역을 나눈다. 건물이 없으면 빈 목록.
+ */
+export function toiletQueryBounds(buildings: LatLng[], marginDeg = 0.003, maxSpanDeg = 0.5) {
+  const limit = maxSpanDeg - 2 * marginDeg;
+  const groups: { swLat: number; neLat: number; swLng: number; neLng: number }[] = [];
+  for (const { latitude: lat, longitude: lng } of buildings) {
+    const fits = (g: (typeof groups)[number]) =>
+      Math.max(g.neLat, lat) - Math.min(g.swLat, lat) <= limit &&
+      Math.max(g.neLng, lng) - Math.min(g.swLng, lng) <= limit;
+    const group = groups.find(fits);
+    if (group) {
+      group.swLat = Math.min(group.swLat, lat);
+      group.neLat = Math.max(group.neLat, lat);
+      group.swLng = Math.min(group.swLng, lng);
+      group.neLng = Math.max(group.neLng, lng);
+    } else {
+      groups.push({ swLat: lat, neLat: lat, swLng: lng, neLng: lng });
+    }
+  }
+  return groups.map((g) => ({
+    swLat: g.swLat - marginDeg,
+    swLng: g.swLng - marginDeg,
+    neLat: g.neLat + marginDeg,
+    neLng: g.neLng + marginDeg,
+  }));
+}
+
 /** 카카오맵 키가 없을 때 쓰는 약도: 위경도를 화면 비율(15%~85%)로 바꾼다. 북쪽이 위 */
 export function projectToBox(buildings: (LatLng & { id: number })[]) {
-  const bounds = campusBounds(buildings, 0);
+  // 약도는 API 제한과 상관없이 모든 건물이 화면 안에 들어와야 한다
+  const bounds = campusBounds(buildings, 0, Infinity);
   // 부동소수 오차(14.99999…%)가 스타일에 그대로 찍히지 않게 소수 둘째 자리까지
   const percent = (value: number) => `${Math.round(value * 100) / 100}%`;
   const place = (value: number, min: number, max: number) =>

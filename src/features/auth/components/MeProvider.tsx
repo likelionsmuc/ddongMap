@@ -35,6 +35,3 @@ export function useMe() {
   if (!value) throw new Error("useMe 는 MeProvider 안에서만 쓸 수 있습니다.");
   return value;
 }
-
-/** 카카오 로그인 후 지금 화면(/)으로 돌아온다 */
-export const LOGIN_HREF = "/api/auth/kakao?redirect=/";

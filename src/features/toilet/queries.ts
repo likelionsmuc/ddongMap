@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, between, count, desc, eq, gte, inArray, ne, type SQL } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { notFound } from "@/lib/errors";
+import { alreadyExists, isDuplicateKeyError, notFound } from "@/lib/errors";
 import {
   buildings,
   reports,
@@ -259,30 +259,70 @@ export async function findToiletAtLocation(
   return row?.id ?? null;
 }
 
-export async function countPendingRequestsByUser(userId: number) {
+/** 레이트 리밋용: since 이후 내가 등록한 화장실 수 */
+export async function countToiletsCreatedSince(userId: number, since: Date) {
   const [row] = await getDb()
     .select({ n: count() })
     .from(toilets)
-    .where(and(eq(toilets.createdBy, userId), eq(toilets.status, "PENDING")));
+    .where(and(eq(toilets.createdBy, userId), gte(toilets.createdAt, since)));
   return row.n;
 }
 
-export async function insertToiletRequest(values: {
-  name: string;
-  buildingId: number;
-  floor: string;
-  gender: ToiletGender;
-  latitude: number;
-  longitude: number;
-  locationNote: string | null;
-  hasBidet: boolean;
-  stallCount: number | null;
-  createdBy: number;
-}) {
-  const [result] = await getDb()
-    .insert(toilets)
-    .values({ ...values, source: "USER", status: "PENDING" });
-  return result.insertId;
+/** 화장실을 붙일 건물: 이미 있는 건물(층 목록이 늘면 floors) 또는 새로 만들 건물 */
+export type BuildingTarget =
+  | { kind: "existing"; id: number; floors: string[] | null }
+  | { kind: "new"; name: string; latitude: number; longitude: number; floors: string[] };
+
+/** 사용자 등록. 건물 생성·층 추가와 화장실 추가를 한 트랜잭션으로 묶어 건물만 남는 일이 없게 한다 */
+export async function insertUserToilet(
+  target: BuildingTarget,
+  values: {
+    name: string;
+    floor: string;
+    gender: ToiletGender;
+    latitude: number;
+    longitude: number;
+    roadAddress: string | null;
+    lotAddress: string | null;
+    locationNote: string | null;
+    hasBidet: boolean;
+    stallCount: number | null;
+    createdBy: number;
+  },
+): Promise<{ id: number; buildingId: number }> {
+  return getDb().transaction(async (tx) => {
+    let buildingId: number;
+    if (target.kind === "new") {
+      try {
+        const [created] = await tx.insert(buildings).values({
+          name: target.name,
+          latitude: target.latitude,
+          longitude: target.longitude,
+          floors: target.floors,
+        });
+        buildingId = created.insertId;
+      } catch (error) {
+        // 확인한 뒤 그 사이에 누가 같은 이름으로 만든 경우
+        if (isDuplicateKeyError(error)) {
+          throw alreadyExists("같은 이름의 건물이 방금 등록됐어요. 목록에서 골라 주세요.");
+        }
+        throw error;
+      }
+    } else {
+      buildingId = target.id;
+      if (target.floors) {
+        await tx
+          .update(buildings)
+          .set({ floors: target.floors })
+          .where(eq(buildings.id, buildingId));
+      }
+    }
+
+    const [result] = await tx
+      .insert(toilets)
+      .values({ ...values, buildingId, source: "USER", status: "ACTIVE" });
+    return { id: result.insertId, buildingId };
+  });
 }
 
 const requestColumns = {

@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 
 import { setMyGender } from "../actions";
-import { LOGIN_HREF, useMe } from "./MeProvider";
+import { LOGIN_HREF } from "../links";
+import { useMe } from "./MeProvider";
 import { useAction } from "./useAction";
 
 /** 로그인(+ 필요하면 성별 설정)이 된 경우에만 children 을 보여준다 */
@@ -38,7 +39,7 @@ export function LoginPrompt({ reason }: { reason: string }) {
 }
 
 /** 커뮤니티는 성별 게시판이라 처음 한 번 성별을 정해야 한다 (변경은 관리자 문의) */
-function GenderSetup() {
+export function GenderSetup() {
   const { update } = useMe();
   const { run, pending, error } = useAction();
 

@@ -4,12 +4,17 @@ import { cookies } from "next/headers";
 
 import { getAuthEnv } from "@/lib/env";
 import { forbidden, unauthorized } from "@/lib/errors";
-import { createSessionToken, SESSION_MAX_AGE_SEC, verifySessionToken } from "@/lib/sessionToken";
+import {
+  createSessionToken,
+  SESSION_COOKIE,
+  SESSION_MAX_AGE_SEC,
+  verifySessionToken,
+} from "@/lib/sessionToken";
 
 import { findActiveUserById } from "./queries";
 import type { CurrentUser } from "./types";
 
-export const SESSION_COOKIE = "ddm_session";
+export { SESSION_COOKIE };
 
 const cookieOptions = {
   httpOnly: true,

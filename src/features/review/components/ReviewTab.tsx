@@ -15,12 +15,12 @@ export function ReviewTab({
   return (
     <div className="space-y-4 p-4">
       <h2 className="border-b pb-2 text-lg font-bold text-gray-900">⭐ 건물/층별 리뷰</h2>
-      <div className="space-y-3">
-        {status}
+      {status}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {buildings.map((b) => (
           <div
             key={b.id}
-            className="space-y-2 rounded-xl border border-gray-200 bg-white p-3 shadow-sm"
+            className="flex flex-col gap-2 rounded-xl border border-gray-200 bg-white p-3 shadow-sm md:p-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-gray-900">{b.name}</h3>
@@ -34,7 +34,7 @@ export function ReviewTab({
             <button
               type="button"
               onClick={() => onWrite(b)}
-              className="text-xs font-bold text-blue-600 hover:underline"
+              className="mt-auto self-start text-xs font-bold text-blue-600 hover:underline"
             >
               리뷰 작성하기 →
             </button>

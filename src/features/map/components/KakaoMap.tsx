@@ -5,37 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { CampusBuilding } from "../campus";
+import { CAMPUS_CENTER } from "../campusArea";
 import type { LatLng } from "../geo";
+import { kakaoSdkUrl, type KakaoMapInstance, type KakaoMaps } from "../kakaoSdk";
 import { BuildingPin, HereDot } from "./BuildingPin";
-
-// 카카오맵 SDK 중 이 파일에서 쓰는 부분만 타입을 적는다
-type KakaoLatLng = object;
-type KakaoMapInstance = { setBounds(bounds: KakaoLatLngBounds): void };
-type KakaoLatLngBounds = { extend(latLng: KakaoLatLng): void };
-type KakaoOverlay = { setMap(map: KakaoMapInstance | null): void };
-type KakaoMaps = {
-  load(callback: () => void): void;
-  LatLng: new (lat: number, lng: number) => KakaoLatLng;
-  LatLngBounds: new () => KakaoLatLngBounds;
-  Map: new (
-    container: HTMLElement,
-    options: { center: KakaoLatLng; level: number },
-  ) => KakaoMapInstance;
-  CustomOverlay: new (options: {
-    position: KakaoLatLng;
-    content: HTMLElement;
-    xAnchor?: number;
-    yAnchor?: number;
-    clickable?: boolean;
-    zIndex?: number;
-  }) => KakaoOverlay;
-};
-
-declare global {
-  interface Window {
-    kakao?: { maps?: KakaoMaps };
-  }
-}
 
 /**
  * 카카오맵 위에 건물 핀을 올린다. 핀은 CustomOverlay 의 DOM 에 React 포털로 그려서
@@ -63,7 +36,7 @@ export function KakaoMap({
     if (!kakao) return onFail();
     kakao.load(() => {
       if (!containerRef.current) return;
-      const center = campus[0] ?? { latitude: 36.8336, longitude: 127.1786 };
+      const center = campus[0] ?? CAMPUS_CENTER;
       setMap({
         kakao,
         instance: new kakao.Map(containerRef.current, {
@@ -106,6 +79,15 @@ export function KakaoMap({
     return () => overlays.forEach((o) => o.setMap(null));
   }, [map, pins]);
 
+  // 화면 폭이 바뀌어 레이아웃(위·아래 ↔ 좌·우)이 달라지면 지도 크기를 다시 잡는다
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!map || !container) return;
+    const observer = new ResizeObserver(() => map.instance.relayout());
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
   const hereElement = useMemo(() => (map ? document.createElement("div") : null), [map]);
   useEffect(() => {
     if (!map || !here || !hereElement) return;
@@ -122,11 +104,7 @@ export function KakaoMap({
 
   return (
     <>
-      <Script
-        src={`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(appKey)}&autoload=false`}
-        onReady={handleReady}
-        onError={onFail}
-      />
+      <Script src={kakaoSdkUrl(appKey)} onReady={handleReady} onError={onFail} />
       <div ref={containerRef} className="absolute inset-0" />
       {pins.map((pin) => {
         const building = byId.get(pin.id);

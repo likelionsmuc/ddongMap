@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>똥지도</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #2563eb;
+        color: #fff;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      .emoji {
+        font-size: 56px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      p {
+        margin: 0;
+        font-size: 14px;
+        color: #dbeafe;
+        line-height: 1.6;
+      }
+      button {
+        margin-top: 12px;
+        padding: 12px 28px;
+        border: 0;
+        border-radius: 16px;
+        background: #fff;
+        color: #1d4ed8;
+        font-size: 15px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="emoji">💩</div>
+    <h1>똥지도에 연결할 수 없어요</h1>
+    <p>인터넷 연결을 확인한 뒤<br />다시 시도해 주세요.</p>
+    <button type="button" onclick="location.href = window.DDM_SERVER_URL || '/'">다시 시도</button>
+    <script src="server-url.js"></script>
+  </body>
+</html>

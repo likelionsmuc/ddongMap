@@ -6,7 +6,7 @@ import { rateLimited } from "./errors";
  */
 export const RATE_LIMITS = {
   supplyCheck: { limit: 1, windowSec: 5 * 60 },
-  pendingToiletRequests: { limit: 5, windowSec: 0 },
+  toiletRegister: { limit: 5, windowSec: 24 * 60 * 60 },
   reviewWrite: { limit: 5, windowSec: 60 },
   post: { limit: 5, windowSec: 10 * 60 },
   comment: { limit: 10, windowSec: 60 },

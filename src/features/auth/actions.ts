@@ -3,12 +3,15 @@
 import { z } from "zod";
 
 import { runAction, type ActionResult } from "@/lib/action";
-import { alreadyExists, forbidden, invalidState, notFound } from "@/lib/errors";
+import { assertCleanContent } from "@/lib/contentFilter";
+import { alreadyExists, badRequest, forbidden, invalidState, notFound } from "@/lib/errors";
 
 import {
   findUserForAdmin,
   setUserGenderIfEmpty,
+  setUserNickname,
   setUserSuspension,
+  WITHDRAWN_NICKNAME,
   withdrawUser,
   type AdminUserView,
 } from "./queries";
@@ -16,10 +19,12 @@ import {
   setGenderSchema,
   suspendUserSchema,
   unsuspendUserSchema,
+  updateProfileSchema,
   withdrawSchema,
   type SetGenderInput,
   type SuspendUserInput,
   type UnsuspendUserInput,
+  type UpdateProfileInput,
   type WithdrawInput,
 } from "./schemas";
 import { endSession, requireAdmin, requireUser } from "./session";
@@ -33,15 +38,37 @@ export async function logout(): Promise<ActionResult<null>> {
   });
 }
 
+const GENDER_ONCE = "성별은 한 번만 설정할 수 있어요. 변경은 관리자에게 문의해 주세요.";
+
 /** 성별 최초 1회 설정 (API 명세서 3-5). 이미 있으면 같은 값이어도 409 */
 export async function setMyGender(input: SetGenderInput): Promise<ActionResult<CurrentUser>> {
   return runAction(setGenderSchema, input, async ({ gender }) => {
     const user = await requireUser();
-    const message = "성별은 한 번만 설정할 수 있어요. 변경은 관리자에게 문의해 주세요.";
-    if (user.gender) throw alreadyExists(message);
+    if (user.gender) throw alreadyExists(GENDER_ONCE);
     // 동시에 두 번 눌러도 DB 에서 한 번만 성공한다
-    if (!(await setUserGenderIfEmpty(user.id, gender))) throw alreadyExists(message);
+    if (!(await setUserGenderIfEmpty(user.id, gender))) throw alreadyExists(GENDER_ONCE);
     return { ...user, gender };
+  });
+}
+
+/**
+ * 닉네임 + (아직 없으면) 성별 설정 (API 명세서 3-5-1). 첫 로그인 화면과 내 정보에서 쓴다.
+ * 성별은 이미 정해져 있으면 보내지 않거나 같은 값만 보낼 수 있다.
+ */
+export async function updateMyProfile(
+  input: UpdateProfileInput,
+): Promise<ActionResult<CurrentUser>> {
+  return runAction(updateProfileSchema, input, async ({ nickname, gender }) => {
+    const user = await requireUser();
+    assertCleanContent(nickname);
+    if (nickname === WITHDRAWN_NICKNAME) throw badRequest("쓸 수 없는 닉네임이에요.");
+    if (gender && user.gender && gender !== user.gender) throw alreadyExists(GENDER_ONCE);
+    // 성별을 먼저 정한다: 동시 요청으로 실패하면 닉네임도 바꾸지 않는다
+    if (gender && !user.gender && !(await setUserGenderIfEmpty(user.id, gender))) {
+      throw alreadyExists(GENDER_ONCE);
+    }
+    await setUserNickname(user.id, nickname);
+    return { ...user, nickname, gender: user.gender ?? gender ?? null };
   });
 }
 
