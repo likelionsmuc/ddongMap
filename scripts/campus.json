@@ -1,0 +1,574 @@
+{
+  "buildings": [
+    {
+      "name": "한누리관",
+      "latitude": 36.8342782,
+      "longitude": 127.1790028,
+      "floors": ["B1", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+      "toilets": [
+        {
+          "key": "SMU-CA-HANNURI-B1F-M",
+          "floor": "B1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-B1F-F",
+          "floor": "B1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-2F-M",
+          "floor": "2",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-2F-F",
+          "floor": "2",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-3F-M",
+          "floor": "3",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-3F-F",
+          "floor": "3",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-4F-M",
+          "floor": "4",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-4F-F",
+          "floor": "4",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-5F-M",
+          "floor": "5",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-5F-F",
+          "floor": "5",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-6F-M",
+          "floor": "6",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-6F-F",
+          "floor": "6",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-7F-M",
+          "floor": "7",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-7F-F",
+          "floor": "7",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-8F-M",
+          "floor": "8",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-8F-F",
+          "floor": "8",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-9F-M",
+          "floor": "9",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-9F-F",
+          "floor": "9",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-HANNURI-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "본관",
+      "latitude": 36.8339361,
+      "longitude": 127.1781204,
+      "floors": ["1", "2", "3", "4"],
+      "toilets": [
+        {
+          "key": "SMU-CA-BONGWAN-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-BONGWAN-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-BONGWAN-2F-M",
+          "floor": "2",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-BONGWAN-2F-F",
+          "floor": "2",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-BONGWAN-3F-M",
+          "floor": "3",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-BONGWAN-3F-F",
+          "floor": "3",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-BONGWAN-4F-M",
+          "floor": "4",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-BONGWAN-4F-F",
+          "floor": "4",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-BONGWAN-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "계당관",
+      "latitude": 36.8324753,
+      "longitude": 127.1787931,
+      "floors": ["1", "2", "3", "4", "5"],
+      "toilets": [
+        {
+          "key": "SMU-CA-GYEDANG-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-2F-M",
+          "floor": "2",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-2F-F",
+          "floor": "2",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-3F-M",
+          "floor": "3",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-3F-F",
+          "floor": "3",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-4F-M",
+          "floor": "4",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-4F-F",
+          "floor": "4",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-5F-M",
+          "floor": "5",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-5F-F",
+          "floor": "5",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-GYEDANG-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "송백관",
+      "latitude": 36.8344925,
+      "longitude": 127.1797708,
+      "floors": ["1", "2", "3", "4", "5"],
+      "toilets": [
+        {
+          "key": "SMU-CA-SONGBAEK-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-2F-M",
+          "floor": "2",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-2F-F",
+          "floor": "2",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-3F-M",
+          "floor": "3",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-3F-F",
+          "floor": "3",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-4F-M",
+          "floor": "4",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-4F-F",
+          "floor": "4",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-5F-M",
+          "floor": "5",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-5F-F",
+          "floor": "5",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SONGBAEK-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "디자인관",
+      "latitude": 36.8328236,
+      "longitude": 127.1812376,
+      "floors": ["1", "2", "3", "4", "5"],
+      "toilets": [
+        {
+          "key": "SMU-CA-DESIGN-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-2F-M",
+          "floor": "2",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-2F-F",
+          "floor": "2",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-3F-M",
+          "floor": "3",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-3F-F",
+          "floor": "3",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-4F-M",
+          "floor": "4",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-4F-F",
+          "floor": "4",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-5F-M",
+          "floor": "5",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-5F-F",
+          "floor": "5",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-DESIGN-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "식물과학관",
+      "latitude": 36.8342183,
+      "longitude": 127.1766083,
+      "floors": ["1", "2", "3", "4"],
+      "toilets": [
+        {
+          "key": "SMU-CA-PLANT-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-PLANT-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-PLANT-2F-M",
+          "floor": "2",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-PLANT-2F-F",
+          "floor": "2",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-PLANT-3F-M",
+          "floor": "3",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-PLANT-3F-F",
+          "floor": "3",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-PLANT-4F-M",
+          "floor": "4",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-PLANT-4F-F",
+          "floor": "4",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-PLANT-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "청록관",
+      "latitude": 36.8332491,
+      "longitude": 127.1768758,
+      "floors": ["1", "2", "3", "4"],
+      "toilets": [
+        {
+          "key": "SMU-CA-CHEONGNOK-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-CHEONGNOK-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-CHEONGNOK-2F-M",
+          "floor": "2",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-CHEONGNOK-2F-F",
+          "floor": "2",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-CHEONGNOK-3F-M",
+          "floor": "3",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-CHEONGNOK-3F-F",
+          "floor": "3",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-CHEONGNOK-4F-M",
+          "floor": "4",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-CHEONGNOK-4F-F",
+          "floor": "4",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-CHEONGNOK-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "상록관",
+      "latitude": 36.8334004,
+      "longitude": 127.177334,
+      "floors": ["1", "2", "3", "4"],
+      "toilets": [
+        {
+          "key": "SMU-CA-SANGNOK-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SANGNOK-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SANGNOK-2F-M",
+          "floor": "2",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SANGNOK-2F-F",
+          "floor": "2",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SANGNOK-3F-M",
+          "floor": "3",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SANGNOK-3F-F",
+          "floor": "3",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SANGNOK-4F-M",
+          "floor": "4",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SANGNOK-4F-F",
+          "floor": "4",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SANGNOK-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "상명스포츠센터",
+      "latitude": 36.8323027,
+      "longitude": 127.1803174,
+      "floors": ["1", "2"],
+      "toilets": [
+        {
+          "key": "SMU-CA-SPORTS-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-SPORTS-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-SPORTS-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    },
+    {
+      "name": "학생생활관",
+      "latitude": 36.8341641,
+      "longitude": 127.1811589,
+      "floors": ["1", "2", "3", "4", "5", "6"],
+      "toilets": [
+        {
+          "key": "SMU-CA-DORM-1F-M",
+          "floor": "1",
+          "gender": "MALE"
+        },
+        {
+          "key": "SMU-CA-DORM-1F-F",
+          "floor": "1",
+          "gender": "FEMALE"
+        },
+        {
+          "key": "SMU-CA-DORM-1F-A",
+          "floor": "1",
+          "gender": "ACCESSIBLE",
+          "isSingleRoom": true
+        }
+      ]
+    }
+  ]
+}
