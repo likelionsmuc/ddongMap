@@ -24,7 +24,7 @@ export function ReviewTab({
           >
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-gray-900">{b.name}</h3>
-              <span className="text-xs font-bold text-blue-600">★ {formatRating(b.rating)}</span>
+              <span className="text-brand-600 text-xs font-bold">★ {formatRating(b.rating)}</span>
             </div>
             <p className="text-xs text-gray-600">
               {b.rating === null
@@ -34,7 +34,7 @@ export function ReviewTab({
             <button
               type="button"
               onClick={() => onWrite(b)}
-              className="mt-auto self-start text-xs font-bold text-blue-600 hover:underline"
+              className="text-brand-600 mt-auto self-start text-xs font-bold hover:underline"
             >
               리뷰 작성하기 →
             </button>

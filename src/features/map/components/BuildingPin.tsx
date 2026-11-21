@@ -40,8 +40,8 @@ export function BuildingPin({
 export function HereDot() {
   return (
     <div className="pointer-events-none relative flex items-center justify-center">
-      <div className="absolute h-6 w-6 animate-ping rounded-full bg-blue-500/30" />
-      <div className="relative z-10 h-4 w-4 rounded-full border-2 border-white bg-blue-600 shadow-md" />
+      <div className="bg-brand-500/30 absolute h-6 w-6 animate-ping rounded-full" />
+      <div className="bg-brand-600 relative z-10 h-4 w-4 rounded-full border-2 border-white shadow-md" />
     </div>
   );
 }

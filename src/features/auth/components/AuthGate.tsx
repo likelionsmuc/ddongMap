@@ -26,8 +26,8 @@ export function AuthGate({
 
 export function LoginPrompt({ reason }: { reason: string }) {
   return (
-    <div className="space-y-2 rounded-xl border border-blue-100 bg-blue-50/50 p-4 text-center">
-      <p className="text-xs font-bold text-blue-900">{reason}</p>
+    <div className="border-brand-100 bg-brand-50/50 space-y-2 rounded-xl border p-4 text-center">
+      <p className="text-brand-900 text-xs font-bold">{reason}</p>
       <a
         href={LOGIN_HREF}
         className="inline-block rounded-xl bg-[#FEE500] px-4 py-2.5 text-xs font-bold text-[#191919] transition hover:brightness-95"
@@ -44,9 +44,9 @@ export function GenderSetup() {
   const { run, pending, error } = useAction();
 
   return (
-    <div className="space-y-3 rounded-xl border border-blue-100 bg-blue-50/50 p-4 text-center">
+    <div className="border-brand-100 bg-brand-50/50 space-y-3 rounded-xl border p-4 text-center">
       <div>
-        <p className="text-xs font-bold text-blue-900">커뮤니티는 성별별로 나뉘어 있어요.</p>
+        <p className="text-brand-900 text-xs font-bold">커뮤니티는 성별별로 나뉘어 있어요.</p>
         <p className="mt-1 text-[11px] text-gray-500">처음 한 번만 정할 수 있어요.</p>
       </div>
       <div className="flex gap-2">

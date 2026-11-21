@@ -178,7 +178,7 @@ function GuestBanner() {
       <p className="flex flex-1 flex-wrap items-center gap-x-2">
         <span className="font-bold">둘러보는 중이에요.</span>
         <span>로그인하면 리뷰·제보·커뮤니티를 이용할 수 있어요.</span>
-        <a href={LOGIN_HREF} className="font-bold text-blue-700 underline">
+        <a href={LOGIN_HREF} className="text-brand-700 font-bold underline">
           카카오로 로그인
         </a>
       </p>

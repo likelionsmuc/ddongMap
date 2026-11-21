@@ -28,7 +28,7 @@ export function Navigation({ activeTab, onChange }: NavigationProps) {
           onClick={() => onChange(id)}
           aria-current={activeTab === id ? "page" : undefined}
           className={`flex flex-1 flex-col items-center justify-center gap-1 px-1 text-center transition ${
-            activeTab === id ? "font-bold text-blue-600" : "text-gray-400 hover:text-gray-600"
+            activeTab === id ? "text-brand-600 font-bold" : "text-gray-400 hover:text-gray-600"
           }`}
         >
           <Icon size={20} />
@@ -50,7 +50,7 @@ export function TopTabs({ activeTab, onChange }: NavigationProps) {
           onClick={() => onChange(id)}
           aria-current={activeTab === id ? "page" : undefined}
           className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold whitespace-nowrap transition ${
-            activeTab === id ? "bg-white text-blue-600 shadow-sm" : "text-blue-50 hover:bg-white/15"
+            activeTab === id ? "bg-brand-50 text-brand-600" : "text-gray-500 hover:bg-gray-100"
           }`}
         >
           <Icon size={16} />

@@ -37,15 +37,15 @@ export function QuickAddToilet({ defaultOpen = false, ...props }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-blue-300 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-50"
+        className="border-brand-300 text-brand-700 hover:bg-brand-50 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed py-2.5 text-xs font-bold transition"
       >
         <Plus size={13} /> 이 건물에 다른 층·성별 화장실 추가
       </button>
     );
   }
   return (
-    <div className="space-y-3 rounded-xl border border-blue-100 bg-blue-50/40 p-3">
-      <p className="text-xs font-bold text-blue-900">{props.building.name}에 화장실 추가</p>
+    <div className="border-brand-100 bg-brand-50/40 space-y-3 rounded-xl border p-3">
+      <p className="text-brand-900 text-xs font-bold">{props.building.name}에 화장실 추가</p>
       <AuthGate reason="로그인하면 화장실을 추가할 수 있어요.">
         <QuickAddForm {...props} onCancel={defaultOpen ? null : () => setOpen(false)} />
       </AuthGate>
@@ -122,7 +122,7 @@ function QuickAddForm({
         <button
           type="submit"
           disabled={pending || missing !== null}
-          className="flex-1 rounded-lg bg-blue-600 py-2 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
+          className="bg-brand-600 hover:bg-brand-700 flex-1 rounded-lg py-2 text-xs font-bold text-white transition disabled:opacity-50"
         >
           {pending ? "추가하는 중…" : (missing ?? `${what} 화장실 추가`)}
         </button>

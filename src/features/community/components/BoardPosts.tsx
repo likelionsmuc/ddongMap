@@ -61,14 +61,14 @@ export function BoardPosts({
           placeholder={placeholder}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className={`flex-1 border text-xs focus:border-blue-500 focus:outline-none ${
+          className={`focus:border-brand-500 flex-1 border text-xs focus:outline-none ${
             compact ? "rounded-xl p-2.5" : "rounded-lg p-2"
           }`}
         />
         <button
           type="submit"
           disabled={pending || !content.trim()}
-          className={`flex items-center justify-center gap-1 bg-blue-600 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50 ${
+          className={`bg-brand-600 hover:bg-brand-700 flex items-center justify-center gap-1 text-xs font-bold text-white transition disabled:opacity-50 ${
             compact ? "rounded-xl px-4 py-2.5" : "rounded-lg px-3"
           }`}
         >
@@ -110,7 +110,7 @@ function PostCard({
   return (
     <div className="space-y-1.5 rounded-xl border border-gray-200 bg-white p-3 text-xs shadow-sm">
       <div className="flex items-center justify-between text-[10px] text-gray-400">
-        <span className="font-bold text-blue-600">
+        <span className="text-brand-600 font-bold">
           {post.author.label}
           {post.author.isMine && " (나)"}
         </span>
@@ -127,8 +127,8 @@ function PostCard({
               onChange,
             )
           }
-          className={`flex items-center gap-0.5 hover:text-blue-600 disabled:hover:text-gray-400 ${
-            post.likedByMe ? "font-bold text-blue-600" : ""
+          className={`hover:text-brand-600 flex items-center gap-0.5 disabled:hover:text-gray-400 ${
+            post.likedByMe ? "text-brand-600 font-bold" : ""
           }`}
         >
           <ThumbsUp size={10} /> {post.likeCount}
@@ -136,7 +136,7 @@ function PostCard({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-0.5 hover:text-blue-600"
+          className="hover:text-brand-600 flex items-center gap-0.5"
         >
           <MessageSquare size={10} /> {post.commentCount}
         </button>
@@ -187,7 +187,7 @@ function Comments({ postId, onCommented }: { postId: number; onCommented: () => 
       {data?.comments.map((c) => (
         <div key={c.id} className="rounded-lg bg-gray-50 px-2 py-1.5">
           <span
-            className={`mr-1 text-[10px] font-bold ${c.isDeleted ? "text-gray-300" : "text-blue-600"}`}
+            className={`mr-1 text-[10px] font-bold ${c.isDeleted ? "text-gray-300" : "text-brand-600"}`}
           >
             {c.author.label}
             {c.author.isPostAuthor && " (글쓴이)"}
@@ -202,12 +202,12 @@ function Comments({ postId, onCommented }: { postId: number; onCommented: () => 
           placeholder="댓글 달기"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="flex-1 rounded-lg border p-1.5 text-[11px] focus:border-blue-500 focus:outline-none"
+          className="focus:border-brand-500 flex-1 rounded-lg border p-1.5 text-[11px] focus:outline-none"
         />
         <button
           type="submit"
           disabled={pending || !content.trim()}
-          className="rounded-lg bg-blue-600 px-2.5 text-[11px] font-bold text-white disabled:opacity-50"
+          className="bg-brand-600 rounded-lg px-2.5 text-[11px] font-bold text-white disabled:opacity-50"
         >
           등록
         </button>

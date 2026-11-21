@@ -17,7 +17,7 @@ export function toFloor({ number, basement }: FloorInputValue): string | null {
 }
 
 const inputClass =
-  "w-24 rounded-lg border border-gray-300 p-2 text-sm focus:border-blue-500 focus:outline-none";
+  "w-24 rounded-lg border border-gray-300 p-2 text-sm focus:border-brand-500 focus:outline-none";
 
 export function FloorInput({
   id,

@@ -75,7 +75,7 @@ export function ToiletReviews({
         {data?.items.map((rev) => (
           <div key={rev.id} className="space-y-1 rounded-xl border border-gray-200 bg-gray-50 p-3">
             <div className="flex justify-between text-xs text-gray-500">
-              <span className="font-bold text-blue-600">
+              <span className="text-brand-600 font-bold">
                 {rev.author.isMine ? "내 리뷰" : rev.author.label} • {timeAgo(rev.createdAt)}
               </span>
               <span className="font-bold text-amber-500">★ {rev.rating}</span>
@@ -137,10 +137,10 @@ function ReviewForm({
   return (
     <form
       onSubmit={submit}
-      className="space-y-2 rounded-xl border border-blue-100 bg-blue-50/50 p-3"
+      className="border-brand-100 bg-brand-50/50 space-y-2 rounded-xl border p-3"
     >
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-blue-900">
+        <span className="text-brand-900 text-[11px] font-bold">
           {myReview ? "내 리뷰 수정" : "리뷰 남기기"}
         </span>
         <div className="flex">
@@ -168,8 +168,8 @@ function ReviewForm({
             onClick={() => toggleTag(tag)}
             className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
               tags.includes(tag)
-                ? "border-blue-600 bg-blue-600 text-white"
-                : "border-blue-200 bg-white text-blue-700"
+                ? "border-brand-600 bg-brand-600 text-white"
+                : "border-brand-200 text-brand-700 bg-white"
             }`}
           >
             {TAG_LABEL[tag]}
@@ -182,14 +182,14 @@ function ReviewForm({
         placeholder="한 줄 리뷰 (선택)"
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        className="w-full rounded-lg border bg-white p-2 text-xs focus:border-blue-500 focus:outline-none"
+        className="focus:border-brand-500 w-full rounded-lg border bg-white p-2 text-xs focus:outline-none"
       />
       {error && <p className="text-[11px] text-rose-600">{error}</p>}
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={pending || rating === 0}
-          className="flex-1 rounded-lg bg-blue-600 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+          className="bg-brand-600 hover:bg-brand-700 flex-1 rounded-lg py-2 text-xs font-bold text-white disabled:opacity-50"
         >
           {rating === 0 ? "별점을 골라 주세요" : myReview ? "수정하기" : "등록하기"}
         </button>

@@ -39,9 +39,9 @@ export function CommunityTab({
 
       {building && currentFloor ? (
         <>
-          <div className="space-y-2 rounded-xl border border-blue-100 bg-blue-50/50 p-2.5 text-xs">
-            <div className="mb-1 flex items-center gap-1 font-bold text-blue-900">
-              <Filter size={14} className="text-blue-600" /> 필터 선택
+          <div className="border-brand-100 bg-brand-50/50 space-y-2 rounded-xl border p-2.5 text-xs">
+            <div className="text-brand-900 mb-1 flex items-center gap-1 font-bold">
+              <Filter size={14} className="text-brand-600" /> 필터 선택
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               <select
@@ -51,7 +51,7 @@ export function CommunityTab({
                   setBuildingId(Number(e.target.value));
                   setFloor(null);
                 }}
-                className="rounded border border-blue-200 bg-white p-1.5 text-[11px] md:p-2 md:text-sm"
+                className="border-brand-200 rounded border bg-white p-1.5 text-[11px] md:p-2 md:text-sm"
               >
                 {withFloors.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -63,7 +63,7 @@ export function CommunityTab({
                 aria-label="층"
                 value={currentFloor}
                 onChange={(e) => setFloor(e.target.value)}
-                className="rounded border border-blue-200 bg-white p-1.5 text-[11px] md:p-2 md:text-sm"
+                className="border-brand-200 rounded border bg-white p-1.5 text-[11px] md:p-2 md:text-sm"
               >
                 {building.floors.map((f) => (
                   <option key={f} value={f}>
@@ -72,7 +72,7 @@ export function CommunityTab({
                 ))}
               </select>
               {/* 다른 성별 게시판은 볼 수 없어서 고르는 대신 표시만 한다 */}
-              <span className="flex items-center justify-center rounded border border-blue-200 bg-white p-1.5 text-[11px] font-bold text-blue-700 md:text-sm">
+              <span className="border-brand-200 text-brand-700 flex items-center justify-center rounded border bg-white p-1.5 text-[11px] font-bold md:text-sm">
                 {me?.gender ? `${GENDER_LABEL[me.gender]} 게시판` : "성별 게시판"}
               </span>
             </div>

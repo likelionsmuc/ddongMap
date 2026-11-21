@@ -7,7 +7,7 @@
     "sync": "cap sync android",
     "open": "cap open android",
     "emu": "cap run android",
-    "assets": "capacitor-assets generate --android --iconBackgroundColor #2563eb --iconBackgroundColorDark #2563eb --splashBackgroundColor #2563eb --splashBackgroundColorDark #1e3a8a",
+    "assets": "capacitor-assets generate --android --iconBackgroundColor #ffffff --iconBackgroundColorDark #ffffff --splashBackgroundColor #ffffff --splashBackgroundColorDark #ffffff",
     "apk": "cap sync android && cd android && gradlew.bat assembleDebug",
     "apk:release": "cap sync android && cd android && gradlew.bat assembleRelease"
   },

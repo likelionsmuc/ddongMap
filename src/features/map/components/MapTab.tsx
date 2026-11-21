@@ -52,7 +52,7 @@ export function MapTab({
         <div className="flex shrink-0 items-center justify-between border-b bg-white p-3">
           <h2 className="flex items-center gap-1 text-sm font-bold text-gray-800">
             🏢 캠퍼스 화장실 목록{" "}
-            <span className="font-bold text-blue-600">({buildings.length})</span>
+            <span className="text-brand-600 font-bold">({buildings.length})</span>
           </h2>
           <div className="flex items-center gap-2">
             <span className="text-xs text-gray-400">
@@ -61,7 +61,7 @@ export function MapTab({
             <button
               type="button"
               onClick={onRegister}
-              className="flex items-center gap-0.5 rounded-full bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-600 hover:bg-blue-100"
+              className="bg-brand-50 text-brand-600 hover:bg-brand-100 flex items-center gap-0.5 rounded-full px-2 py-1 text-[11px] font-bold"
             >
               <Plus size={12} /> 등록
             </button>
@@ -77,7 +77,7 @@ export function MapTab({
                 type="button"
                 key={b.id}
                 onClick={() => onSelect(b)}
-                className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition hover:border-blue-400"
+                className="hover:border-brand-400 flex w-full cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ export function MapTab({
                     {b.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700"
+                        className="bg-brand-50 text-brand-700 rounded px-1.5 py-0.5 text-[10px] font-medium"
                       >
                         #{tag}
                       </span>
