@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
 import { AccountButton } from "@/features/auth/components/AccountButton";
@@ -34,11 +35,9 @@ export function Header({
           onClick={() => onTab("map")}
           className="flex shrink-0 items-center gap-2 text-left"
         >
-          <span className="text-3xl">💩</span>
+          <Image src="/logo.png" alt="" width={40} height={40} priority className="h-10 w-10" />
           <span>
-            <span className="font-maplestory text-brand-600 block text-2xl tracking-wide">
-              똥지도
-            </span>
+            <span className="font-logo text-brand-600 block text-2xl tracking-wide">똥지도</span>
             <span className="block text-[11px] font-medium text-gray-400">
               상명대학교 화장실 지도
             </span>

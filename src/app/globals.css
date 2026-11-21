@@ -1,15 +1,5 @@
 @import "tailwindcss";
 
-/* 로고 글꼴 (눈누 무료 폰트, 상업적 사용 가능) */
-@font-face {
-  font-family: "MaplestoryOTFBold";
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff")
-    format("woff");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* 밝은 화면 기준으로 디자인했다 (다크 모드 미지원) */
 :root {
   --background: #ffffff;
@@ -22,7 +12,8 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto,
     sans-serif;
-  --font-maplestory: "MaplestoryOTFBold", sans-serif;
+  /* 제목 글꼴 (layout.tsx 의 localFont 가 --font-hippie 를 정한다) */
+  --font-logo: var(--font-hippie), sans-serif;
 }
 
 /* 포인트 컬러 #9D5B44 (= brand-600). 흰 배경 위 강조에만 쓴다. 남자(파랑)·여자(분홍) 같은 의미 색은 그대로 둔다 */
