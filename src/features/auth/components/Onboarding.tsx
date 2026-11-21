@@ -76,7 +76,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
             maxLength={NICKNAME_MAX}
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:border-blue-500 focus:outline-none"
+            className="focus:border-brand-500 w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:outline-none"
           />
           <p className="text-[11px] text-gray-400">
             {NICKNAME_MIN}~{NICKNAME_MAX}자 · 나중에 내 정보에서 바꿀 수 있어요. 리뷰·커뮤니티 글은
@@ -113,7 +113,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
           <button
             type="submit"
             disabled={pending || missing !== null}
-            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow transition hover:bg-blue-700 disabled:opacity-50"
+            className="bg-brand-600 hover:bg-brand-700 w-full rounded-xl py-3 text-sm font-bold text-white shadow transition disabled:opacity-50"
           >
             {pending ? "저장하는 중…" : (missing ?? "시작하기")}
           </button>

@@ -19,8 +19,8 @@ export function ToiletPicker({
           onClick={() => onSelect(t.id)}
           className={`rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
             t.id === selectedId
-              ? "border-blue-600 bg-blue-600 text-white"
-              : "border-gray-200 bg-white text-gray-600 hover:border-blue-300"
+              ? "border-brand-600 bg-brand-600 text-white"
+              : "hover:border-brand-300 border-gray-200 bg-white text-gray-600"
           }`}
         >
           {toiletLabel(t)}

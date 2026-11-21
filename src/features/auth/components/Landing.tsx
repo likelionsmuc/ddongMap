@@ -31,19 +31,19 @@ const FEATURES = [
 export function Landing({ error }: { error?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white text-gray-900">
-      <section className="bg-gradient-to-b from-blue-600 to-blue-700 text-white">
+      <section className="relative bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pt-10 pb-14 md:grid-cols-2 md:px-8 md:pt-16 md:pb-20">
           <div className="space-y-6 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-blue-50">
+            <div className="bg-brand-50 text-brand-600 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold">
               상명대학교 캠퍼스 화장실 지도
             </div>
             <div className="flex items-center justify-center gap-3 md:justify-start">
               <span className="text-5xl md:text-6xl">💩</span>
-              <h1 className="font-maplestory text-5xl tracking-wide drop-shadow-sm md:text-6xl">
+              <h1 className="font-maplestory text-brand-600 text-5xl tracking-wide md:text-6xl">
                 똥지도
               </h1>
             </div>
-            <p className="text-lg leading-relaxed font-bold text-blue-50 md:text-xl">
+            <p className="text-lg leading-relaxed font-bold text-gray-700 md:text-xl">
               급할 때, 가장 가까운
               <br />
               쾌적한 화장실로.
@@ -60,11 +60,11 @@ export function Landing({ error }: { error?: ReactNode }) {
               </a>
               <Link
                 href="/map"
-                className="rounded-2xl border border-white/40 py-3 text-center text-sm font-bold text-white transition hover:bg-white/10"
+                className="rounded-2xl border border-gray-200 py-3 text-center text-sm font-bold text-gray-700 transition hover:bg-gray-50"
               >
                 로그인 없이 둘러보기
               </Link>
-              <p className="text-[11px] text-blue-100">
+              <p className="text-[11px] text-gray-400">
                 둘러보기에서는 지도·리뷰를 볼 수 있어요. 리뷰·제보·커뮤니티는 로그인 후 이용해요.
               </p>
             </div>
@@ -81,7 +81,7 @@ export function Landing({ error }: { error?: ReactNode }) {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon: Icon, title, body }) => (
             <li key={title} className="rounded-2xl border border-gray-200 p-5 shadow-sm">
-              <div className="mb-3 inline-flex rounded-xl bg-blue-50 p-2.5 text-blue-600">
+              <div className="bg-brand-50 text-brand-600 mb-3 inline-flex rounded-xl p-2.5">
                 <Icon size={20} />
               </div>
               <h3 className="font-bold">{title}</h3>
@@ -108,7 +108,7 @@ function MapPreview() {
   ];
   return (
     <div aria-hidden className="mx-auto w-full max-w-md md:max-w-none">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border-4 border-white/20 bg-slate-100 shadow-2xl">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-gray-200 bg-slate-100 shadow-xl">
         <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-20" />
         {pins.map((pin) => (
           <div
@@ -126,7 +126,7 @@ function MapPreview() {
             </span>
           </div>
         ))}
-        <div className="absolute top-[46%] left-[44%] h-4 w-4 rounded-full border-2 border-white bg-blue-600 shadow-md" />
+        <div className="bg-brand-600 absolute top-[46%] left-[44%] h-4 w-4 rounded-full border-2 border-white shadow-md" />
         <div className="absolute right-3 bottom-3 rounded-lg bg-white/90 px-2 py-1 text-[10px] text-gray-600 shadow">
           🟢 쾌적 · 🟡 보통 · 🔴 별로
         </div>

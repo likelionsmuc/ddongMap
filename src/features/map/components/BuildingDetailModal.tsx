@@ -79,15 +79,15 @@ export function BuildingDetailModal({
   return (
     <Sheet label={`${building.name} 상세`} onClose={onClose}>
       {/* 건물 헤더 */}
-      <div className="flex shrink-0 items-start justify-between bg-blue-600 px-5 pb-4 text-white md:pt-6">
+      <div className="relative z-10 flex shrink-0 items-start justify-between bg-white px-5 pb-4 text-gray-900 shadow-[0_2px_12px_rgba(0,0,0,0.08)] md:pt-6">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold">{building.name}</h2>
-            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-extrabold text-white">
+            <span className="bg-brand-50 text-brand-600 rounded-full px-2.5 py-0.5 text-xs font-extrabold">
               ★ {formatRating(building.rating)}
             </span>
           </div>
-          <p className="mt-1 text-xs text-blue-100">
+          <p className="mt-1 text-xs text-gray-500">
             {building.distanceM !== null && `거리 ${building.distanceM}m • `}상태:{" "}
             <span className="font-bold underline">{color.label}</span>
           </p>
@@ -96,7 +96,7 @@ export function BuildingDetailModal({
           type="button"
           aria-label="닫기"
           onClick={onClose}
-          className="rounded-full p-1.5 text-white transition hover:bg-white/20"
+          className="rounded-full p-1.5 text-gray-500 transition hover:bg-gray-100"
         >
           <X size={20} />
         </button>
@@ -111,7 +111,7 @@ export function BuildingDetailModal({
             onClick={() => setActiveSubTab(id)}
             className={`flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-center transition ${
               activeSubTab === id
-                ? "border-blue-600 bg-white font-extrabold text-blue-600"
+                ? "border-brand-600 text-brand-600 bg-white font-extrabold"
                 : "border-transparent text-gray-500"
             }`}
           >
@@ -131,7 +131,7 @@ export function BuildingDetailModal({
                 {building.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-lg border border-blue-100 bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700"
+                    className="border-brand-100 bg-brand-50 text-brand-700 rounded-lg border px-2.5 py-1 text-xs font-bold"
                   >
                     #{tag}
                   </span>
@@ -185,8 +185,8 @@ export function BuildingDetailModal({
         {/* 3. 건물 층별 커뮤니티 (내 성별 게시판만 보인다) */}
         {activeSubTab === "community" && (
           <div className="space-y-4">
-            <div className="rounded-xl bg-blue-50 p-1.5">
-              <p className="rounded-lg bg-blue-600 px-2 py-2 text-center text-[11px] font-bold text-white shadow-sm">
+            <div className="bg-brand-50 rounded-xl p-1.5">
+              <p className="bg-brand-600 rounded-lg px-2 py-2 text-center text-[11px] font-bold text-white shadow-sm">
                 {me?.gender ? GENDER_BOARD[me.gender] : "성별 커뮤니티"}
               </p>
             </div>
@@ -195,9 +195,9 @@ export function BuildingDetailModal({
               <p className="text-center text-gray-400">층 정보가 없는 건물이에요.</p>
             ) : (
               <>
-                <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3">
+                <div className="border-brand-100 bg-brand-50/50 rounded-xl border p-3">
                   <label
-                    className="mb-2 block text-[11px] font-bold text-blue-900"
+                    className="text-brand-900 mb-2 block text-[11px] font-bold"
                     htmlFor="community-floor"
                   >
                     층 선택
@@ -206,7 +206,7 @@ export function BuildingDetailModal({
                     id="community-floor"
                     value={communityFloor}
                     onChange={(e) => setCommunityFloor(e.target.value)}
-                    className="w-full rounded-lg border border-blue-200 bg-white p-2.5 text-xs font-bold text-gray-700 focus:border-blue-500 focus:outline-none"
+                    className="border-brand-200 focus:border-brand-500 w-full rounded-lg border bg-white p-2.5 text-xs font-bold text-gray-700 focus:outline-none"
                   >
                     {building.floors.map((floor) => (
                       <option key={floor} value={floor}>

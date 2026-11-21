@@ -25,6 +25,21 @@
   --font-maplestory: "MaplestoryOTFBold", sans-serif;
 }
 
+/* 포인트 컬러 #9D5B44 (= brand-600). 흰 배경 위 강조에만 쓴다. 남자(파랑)·여자(분홍) 같은 의미 색은 그대로 둔다 */
+@theme {
+  --color-brand-50: #faf5f2;
+  --color-brand-100: #f3e6df;
+  --color-brand-200: #e7cbbf;
+  --color-brand-300: #d6a993;
+  --color-brand-400: #c08269;
+  --color-brand-500: #ad6b52;
+  --color-brand-600: #9d5b44;
+  --color-brand-700: #834a37;
+  --color-brand-800: #6b3d2e;
+  --color-brand-900: #583327;
+  --color-brand-950: #301b14;
+}
+
 /* Tailwind v4 는 border 기본색이 글자색이라, v3 기준(회색)으로 만든 UI 모양을 유지한다 */
 @layer base {
   *,

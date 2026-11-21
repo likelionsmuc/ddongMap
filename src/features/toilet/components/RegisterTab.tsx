@@ -27,11 +27,11 @@ import {
 const LOOKUP_DELAY_MS = 500;
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-blue-500 focus:outline-none";
+  "w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-brand-500 focus:outline-none";
 const labelClass = "mb-1 block text-xs font-bold text-gray-700";
 const chipClass = (on: boolean) =>
   `rounded-lg border px-2 py-1.5 text-xs font-bold ${
-    on ? "border-blue-600 bg-blue-600 text-white" : "border-gray-200 bg-gray-50 text-gray-600"
+    on ? "border-brand-600 bg-brand-600 text-white" : "border-gray-200 bg-gray-50 text-gray-600"
   }`;
 
 type Props = {
@@ -60,14 +60,14 @@ export function RegisterTab({ onBack, onDone, ...props }: Props) {
       </h2>
 
       {done ? (
-        <div className="space-y-3 rounded-xl border border-blue-100 bg-blue-50/50 p-5 text-center">
+        <div className="border-brand-100 bg-brand-50/50 space-y-3 rounded-xl border p-5 text-center">
           <div className="text-3xl">🧻✨</div>
-          <p className="text-sm font-extrabold text-blue-900">등록 완료!</p>
+          <p className="text-brand-900 text-sm font-extrabold">등록 완료!</p>
           <p className="text-xs text-gray-500">지금 바로 지도에서 볼 수 있어요.</p>
           <button
             type="button"
             onClick={onDone}
-            className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white"
+            className="bg-brand-600 w-full rounded-xl py-2.5 text-sm font-bold text-white"
           >
             지도로 돌아가기
           </button>
@@ -356,7 +356,7 @@ function RegisterForm({
       <button
         type="submit"
         disabled={pending || missing !== null}
-        className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white shadow transition hover:bg-blue-700 disabled:opacity-50"
+        className="bg-brand-600 hover:bg-brand-700 w-full rounded-xl py-3 font-bold text-white shadow transition disabled:opacity-50"
       >
         {pending
           ? "등록하는 중…"
@@ -384,7 +384,7 @@ function FieldHeader({
         {label} <span className="font-normal text-gray-400">(자동 입력 · 고칠 수 있어요)</span>
       </label>
       {edited && (
-        <button type="button" onClick={onReset} className="text-[11px] text-blue-600 underline">
+        <button type="button" onClick={onReset} className="text-brand-600 text-[11px] underline">
           자동 값으로
         </button>
       )}

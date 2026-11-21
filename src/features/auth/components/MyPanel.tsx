@@ -33,11 +33,11 @@ export function MyPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet label="내 정보" onClose={onClose}>
-      <div className="flex shrink-0 items-center gap-3 bg-blue-600 px-5 pt-1 pb-5 text-white md:pt-6">
+      <div className="relative z-10 flex shrink-0 items-center gap-3 bg-white px-5 pt-1 pb-5 text-gray-900 shadow-[0_2px_12px_rgba(0,0,0,0.08)] md:pt-6">
         <Avatar nickname={me.nickname} className="h-12 w-12 text-xl" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-bold">{me.nickname}</p>
-          <p className="text-xs text-blue-100">
+          <p className="text-xs text-gray-400">
             {me.role === "ADMIN" ? "관리자 · " : ""}카카오 계정으로 로그인됨
           </p>
         </div>
@@ -45,7 +45,7 @@ export function MyPanel({ onClose }: { onClose: () => void }) {
           type="button"
           aria-label="닫기"
           onClick={onClose}
-          className="self-start rounded-full p-1.5 transition hover:bg-white/20"
+          className="self-start rounded-full p-1.5 text-gray-500 transition hover:bg-gray-100"
         >
           <X size={20} />
         </button>
@@ -104,12 +104,12 @@ function NicknameEditor({ current }: { current: string }) {
           maxLength={NICKNAME_MAX}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          className="min-w-0 flex-1 rounded-xl border border-gray-200 p-3 focus:border-blue-500 focus:outline-none"
+          className="focus:border-brand-500 min-w-0 flex-1 rounded-xl border border-gray-200 p-3 focus:outline-none"
         />
         <button
           type="submit"
           disabled={pending || !canSave}
-          className="shrink-0 rounded-xl bg-blue-600 px-4 text-xs font-bold text-white disabled:opacity-40"
+          className="bg-brand-600 shrink-0 rounded-xl px-4 text-xs font-bold text-white disabled:opacity-40"
         >
           {pending ? "저장 중…" : "저장"}
         </button>

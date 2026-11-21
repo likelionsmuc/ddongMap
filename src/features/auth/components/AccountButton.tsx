@@ -9,7 +9,7 @@ import { useMe } from "./MeProvider";
 export function AccountButton({ onOpenMy }: { onOpenMy: () => void }) {
   const { me, loading } = useMe();
 
-  if (loading) return <div className="h-9 w-9 animate-pulse rounded-full bg-blue-700/60" />;
+  if (loading) return <div className="h-9 w-9 animate-pulse rounded-full bg-gray-100" />;
 
   if (!me) {
     return (
@@ -27,7 +27,7 @@ export function AccountButton({ onOpenMy }: { onOpenMy: () => void }) {
       type="button"
       aria-label="내 정보"
       onClick={onOpenMy}
-      className="flex items-center gap-2 rounded-full bg-blue-700/80 py-1 pr-1 pl-1 text-sm font-bold text-white transition hover:bg-blue-800 active:scale-95 md:pr-3"
+      className="flex items-center gap-2 rounded-full py-1 pr-1 pl-1 text-sm font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 md:pr-3"
     >
       <Avatar nickname={me.nickname} className="h-7 w-7 text-xs" />
       <span className="hidden max-w-28 truncate md:inline">{me.nickname}</span>
@@ -40,7 +40,7 @@ export function Avatar({ nickname, className = "" }: { nickname: string; classNa
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full bg-white font-extrabold text-blue-600 ${className}`}
+      className={`bg-brand-600 flex shrink-0 items-center justify-center rounded-full font-extrabold text-white ${className}`}
     >
       {nickname.slice(0, 1) || "?"}
     </span>

@@ -33,10 +33,10 @@ export function Sheet({
       <div className="flex h-[85%] max-h-[88%] w-full flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl md:h-full md:max-h-none md:w-[460px] md:rounded-l-3xl md:rounded-tr-none">
         {/* 휴대폰에서만 보이는 손잡이 */}
         <div
-          className="flex w-full shrink-0 cursor-pointer justify-center bg-blue-600 py-2.5 md:hidden"
+          className="flex w-full shrink-0 cursor-pointer justify-center bg-white py-2.5 md:hidden"
           onClick={onClose}
         >
-          <div className="h-1.5 w-12 rounded-full bg-white/40" />
+          <div className="h-1.5 w-12 rounded-full bg-gray-300" />
         </div>
         {children}
       </div>

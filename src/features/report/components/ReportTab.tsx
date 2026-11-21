@@ -7,7 +7,7 @@ import { toiletLabel, type CampusBuilding } from "@/features/map/campus";
 import { ReportPanel } from "./ReportPanel";
 
 const selectClass =
-  "w-full rounded-lg border border-gray-300 bg-white p-2 text-xs font-bold text-gray-700 focus:border-blue-500 focus:outline-none";
+  "w-full rounded-lg border border-gray-300 bg-white p-2 text-xs font-bold text-gray-700 focus:border-brand-500 focus:outline-none";
 
 /** 건물·화장실을 고른 뒤 3초 제보 */
 export function ReportTab({
