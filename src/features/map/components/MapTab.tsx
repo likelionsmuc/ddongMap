@@ -51,7 +51,7 @@ export function MapTab({
       <div className="flex min-h-0 flex-1 flex-col bg-gray-50 md:w-[380px] md:flex-none md:border-r md:border-gray-200 lg:w-[420px]">
         <div className="flex shrink-0 items-center justify-between border-b bg-white p-3">
           <h2 className="flex items-center gap-1 text-sm font-bold text-gray-800">
-            🏢 캠퍼스 화장실 목록{" "}
+            캠퍼스 화장실 목록{" "}
             <span className="text-brand-600 font-bold">({buildings.length})</span>
           </h2>
           <div className="flex items-center gap-2">

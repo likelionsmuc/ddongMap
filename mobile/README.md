@@ -11,7 +11,7 @@ mobile/
   capacitor.config.ts   # 앱 설정 (서버 주소는 .env 에서 읽음)
   .env.example          # CAP_SERVER_URL 템플릿
   www/                  # 오프라인 안내 화면만 (실제 화면은 서버에서)
-  assets/logo.svg|png   # 아이콘·스플래시 원본
+  assets/logo.png       # 아이콘·스플래시 원본
   android/              # Capacitor 가 만든 안드로이드 프로젝트
 ```
 

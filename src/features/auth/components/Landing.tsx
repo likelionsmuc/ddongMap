@@ -1,4 +1,5 @@
 import { AlertTriangle, MapPin, MessageSquare, Star } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -38,8 +39,15 @@ export function Landing({ error }: { error?: ReactNode }) {
               상명대학교 캠퍼스 화장실 지도
             </div>
             <div className="flex items-center justify-center gap-3 md:justify-start">
-              <span className="text-5xl md:text-6xl">💩</span>
-              <h1 className="font-maplestory text-brand-600 text-5xl tracking-wide md:text-6xl">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={72}
+                height={72}
+                priority
+                className="h-14 w-14 md:h-[72px] md:w-[72px]"
+              />
+              <h1 className="font-logo text-brand-600 text-5xl tracking-wide md:text-6xl">
                 똥지도
               </h1>
             </div>
